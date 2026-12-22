@@ -1,6 +1,11 @@
 # Kahraba
 > Checks a Lebanese private-generator bill against the Ministry of Energy and Water tariff. Open source (MIT), built on AWS Amplify Gen 3. Made for the AWS Amplify Your Ideas competition.
 
+## Start here
+- [Kahraba app](https://kahraba.amplify.app/): the checker, in English and Arabic
+- [Price table as JSON](https://kahraba.amplify.app/tariffs.json): every month with status and source
+- [Source code and proof](https://github.com/eliosaliba166-bit/kahraba): MIT licence, tests, privacy check
+
 ## What it does
 bill = fixed charge by amps + kWh on the meter x the month's price per kWh.
 Fixed charge: 385,000 LL for 5 A, 685,000 LL for 10 A, plus 300,000 LL for each extra 5 A. Price per kWh is set monthly by the ministry (a lower price for cities, a higher price for villages, scattered areas or network longer than 300 m).

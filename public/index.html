@@ -147,7 +147,7 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797946906';
+import { check } from './engine.mjs?v=1797954588';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -378,7 +378,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797946906'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797954588'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {
@@ -443,6 +443,21 @@ $('f').addEventListener('submit', render);
 $('sampleBtn').onclick = () => { $('month').value = '2026-01'; $('zone').value = 'city'; $('amps').value = '10'; $('kwh').value = '100'; $('charged').value = '4000000'; $('po').value = ''; render(); };
 labels();
 $('go').disabled = false;
+// WebMCP (Chrome's agent API): lets a browser AI agent call the same checker. It runs here in the page; nothing is sent anywhere.
+try {
+  navigator.modelContext?.registerTool?.({
+    name: 'check_generator_bill',
+    description: 'Check a Lebanese private-generator bill against the Ministry of Energy and Water tariff. Returns the bill at tariff, the difference from the amount asked, and whether the month is official or an unconfirmed press copy (an unconfirmed month is never called an overcharge).',
+    inputSchema: { type: 'object', properties: {
+      month: { type: 'string', description: 'Billing month as YYYY-MM, for example 2026-01' },
+      zone: { type: 'string', enum: ['city', 'village'], description: 'city, or village / scattered area / network longer than 300 m' },
+      amps: { type: 'integer', description: 'Subscribed capacity in amps, a multiple of 5' },
+      kwh: { type: 'number', description: 'kWh on the meter for the month' },
+      charged: { type: 'number', description: 'Amount the generator owner asked, in LL (optional)' } },
+      required: ['month', 'zone', 'amps', 'kwh'] },
+    async execute(input) { return { content: [{ type: 'text', text: JSON.stringify(check(pack, input)) }] }; },
+  });
+} catch (e) { /* the API is not in every browser */ }
 if (hashParams.get('v') === 'ledger') $('ledger').open = true;
 if (hashParams.get('m')) {
   const set = (id, v) => { if (v !== null && v !== '') $(id).value = v; };

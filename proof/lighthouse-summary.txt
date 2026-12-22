@@ -3,3 +3,5 @@ Final run: Performance 96 | Accessibility 100 | Best Practices 100 | SEO 100
 FCP 1.2 s | LCP 1.2 s | Total Blocking Time 150 ms | Cumulative Layout Shift 0 | Speed Index 4.2 s (the Speed Index varies most between runs)
 History in the same session: first run Performance 78 (layout shift 0.52 from content inserted after the script ran), then 94 (shift 0.14), then 96 (shift 0) after the static text, reserved chart box and static labels were added.
 Full report: lighthouse-mobile-production-2026-12-22.json
+
+Second audit with Lighthouse 13.9.1 (agentic browsing category, preview site, 2026-12-22): Performance 97 | Accessibility 100 | Best Practices 100 | SEO 100 | Agentic Browsing 100 (was 67 until llms.txt got links). A WebMCP tool, check_generator_bill, is registered in the page where the browser supports navigator.modelContext; the headless Lighthouse run does not expose that API, so the tool registration itself is not measured.
