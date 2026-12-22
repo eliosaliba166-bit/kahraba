@@ -87,3 +87,16 @@ test('a bad notice price is refused', () => {
 test('a notice price also works for a month or zone the ledger does not have', () => {
   assert.equal(check(pack, { month: '2026-03', zone: 'village', amps: 5, kwh: 10, priceOverride: 44000 }).lawful, 385000 + 10 * 44000);
 });
+
+test('dollars at the ministry stated rate of 89,700 LL per USD, rounded to cents', () => {
+  const r = check(pack, { month: '2026-01', zone: 'city', amps: 10, kwh: 100, charged: 4000000 });
+  assert.equal(r.usd.rate, 89700);
+  assert.equal(r.usd.lawful, 39.25);       // 3,520,500 / 89,700
+  assert.equal(r.usd.charged, 44.59);      // 4,000,000 / 89,700
+  assert.equal(r.usd.difference, 5.35);    // 479,500 / 89,700
+});
+
+test('the usd rate row has a source for every notice it comes from', () => {
+  assert.ok(pack.usdRate.sources.length >= 4);
+  for (const s of pack.usdRate.sources) assert.match(s, /^https:\/\/(www\.)?energyandwater\.gov\.lb\//);
+});

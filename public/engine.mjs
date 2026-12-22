@@ -47,6 +47,12 @@ export function check(pack, input) {
     out.verdict = charged > lawful ? 'over' : charged < lawful ? 'under' : 'exact';
     out.effectivePricePerKwh = kwh > 0 ? Math.round(charged / kwh) : null;
   }
+  // dollars at the rate the ministry itself states in its notices; for understanding only, the law is in lira
+  if (pack.usdRate && Number.isInteger(pack.usdRate.value) && pack.usdRate.value > 0) {
+    const r = pack.usdRate.value; const usd = (ll) => Math.round((ll / r) * 100) / 100;
+    out.usd = { rate: r, lawful: usd(lawful) };
+    if (charged !== undefined) { out.usd.charged = usd(charged); out.usd.difference = Math.round((charged - lawful) / r * 100) / 100; }
+  }
   // an overcharge is a legal claim only when the tariff row comes from the ministry document itself
   out.canClaimOvercharge = pr.status === 'official' || pr.status === 'notice';
   return out;
