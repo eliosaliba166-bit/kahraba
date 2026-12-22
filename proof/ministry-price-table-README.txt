@@ -1,0 +1,5 @@
+Saved 2026-12-22. The ministry page https://www.energyandwater.gov.lb/ar/prices?type=2 fills its table by POSTing action=RenderPrices&priceTypeId=2&page=0 to https://www.energyandwater.gov.lb/ajax/pricesCtrl.php (the page's own script, /js/pricesCtrl.js).
+The .json file is that response as received (html table inside). Columns: date, decision number, 5 A fixed, 10 A fixed, price of a 20 L diesel can, price per kWh (city).
+Rows used (city price per kWh): 2 Mar 2026 30,244 (Feb) | 30 Mar 40,580 (Mar) | 30 Apr 49,395 (Apr) | 29 May 46,289 (May) | 30 Jun 41,973 (Jun) | 26 Nov 50,382 (Nov). 30 Jan 28,355, 31 Dec 2025 29,975, 1 Oct 52,840 and 30 Oct 52,622 agree with the ministry files and pages already in the ledger.
+There is no row between 30 Jun and 1 Oct 2026, so July is not in the ledger and August (48,241) stays a press copy. The table has no village column.
+Month naming rule: a row dated at the end of month M is the tariff for month M (as for 30 Jan 2026 = January); a row dated 2 March 2026 = February; the row dated 1 Oct 2026 = September (matches ministry page 101205).
