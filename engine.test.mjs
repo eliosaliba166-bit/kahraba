@@ -59,6 +59,31 @@ test('ledger rows: official rows point at a ministry file; every row has a month
   for (const m of pack.months) {
     assert.match(m.month, /^\d{4}-\d{2}$/);
     assert.ok(m.source);
-    if (m.status === 'official') assert.match(m.source, /^https:\/\/energyandwater\.gov\.lb\/mediafiles\/prices\//);
+    if (m.status === 'official') assert.match(m.source, /^https:\/\/(www\.)?energyandwater\.gov\.lb\/(mediafiles\/prices|ar\/details)\//);
   }
+});
+
+test('September and October 2026 are official rows read from the ministry pages', () => {
+  const sep = check(pack, { month: '2026-09', zone: 'city', amps: 10, kwh: 100, charged: 7000000 });
+  assert.equal(sep.lawful, 685000 + 100 * 52840);
+  assert.equal(sep.canClaimOvercharge, true);
+  const oct = check(pack, { month: '2026-10', zone: 'village', amps: 5, kwh: 40 });
+  assert.equal(oct.lawful, 385000 + 40 * 57884);
+  assert.equal(oct.tariffStatus, 'official');
+});
+
+test('a price typed from the notice the customer holds is used, labelled, and can support a complaint', () => {
+  const r = check(pack, { month: '2026-11', zone: 'city', amps: 10, kwh: 100, charged: 9000000, priceOverride: 50382 });
+  assert.equal(r.lawful, 685000 + 100 * 50382);
+  assert.equal(r.tariffStatus, 'notice');
+  assert.equal(r.canClaimOvercharge, true);
+  assert.equal(r.source, 'ministry notice held by the customer');
+});
+
+test('a bad notice price is refused', () => {
+  for (const p of [0, -5, 1.5, NaN]) assert.ok(check(pack, { month: '2026-11', zone: 'city', amps: 10, kwh: 1, priceOverride: p }).error, String(p));
+});
+
+test('a notice price also works for a month or zone the ledger does not have', () => {
+  assert.equal(check(pack, { month: '2026-03', zone: 'village', amps: 5, kwh: 10, priceOverride: 44000 }).lawful, 385000 + 10 * 44000);
 });

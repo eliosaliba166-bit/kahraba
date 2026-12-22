@@ -15,14 +15,82 @@
     "pricing in foreign currency (Dec 2025 notice)"
   ],
   "months": [
-    {"month": "2025-12", "city": 29975, "village": 32972, "dieselCan20L": 1383753, "status": "official", "source": "https://energyandwater.gov.lb/mediafiles/prices/2-2025-12-31.doc", "fetched": "2026-12-22"},
-    {"month": "2026-01", "city": 28355, "village": 31190, "dieselCan20L": 1292237, "status": "official", "source": "https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc", "fetched": "2026-12-22"},
-    {"month": "2026-03", "city": 40580, "village": null, "status": "press", "source": "https://today.lorientlejour.com/article/1501519/generator-rates-rise-again-in-lebanon-on-march-bills.html", "fetched": "2026-12-22"},
-    {"month": "2026-04", "city": 49395, "village": null, "status": "press", "source": "needs a page URL", "fetched": "2026-12-22"},
-    {"month": "2026-06", "city": 41973, "village": null, "status": "press", "source": "https://today.lorientlejour.com/article/1539683/generator-tariffs-drop-by-nearly-10-in-lebanon.html", "fetched": "2026-12-22"},
-    {"month": "2026-08", "city": 48241, "village": null, "status": "press", "source": "https://www.annahar.com/lebanon/342933/", "fetched": "2026-12-22"},
-    {"month": "2026-09", "city": 52840, "village": 58124, "status": "press", "source": "https://www.lebanondebate.com/article/884109-", "fetched": "2026-12-22"},
-    {"month": "2026-10", "city": 52622, "village": 57884, "status": "press", "source": "https://www.elnashra.com/news/show/1806878/", "fetched": "2026-12-22"},
-    {"month": "2026-11", "city": 50382, "village": 55420, "dieselCan20L": 2536417, "status": "press", "source": "https://www.tayyar.org/News/Lebanon/750889/_guid=750889", "fetched": "2026-12-22"}
+    {
+      "month": "2025-12",
+      "city": 29975,
+      "village": 32972,
+      "dieselCan20L": 1383753,
+      "status": "official",
+      "source": "https://energyandwater.gov.lb/mediafiles/prices/2-2025-12-31.doc",
+      "fetched": "2026-12-22"
+    },
+    {
+      "month": "2026-01",
+      "city": 28355,
+      "village": 31190,
+      "dieselCan20L": 1292237,
+      "status": "official",
+      "source": "https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc",
+      "fetched": "2026-12-22"
+    },
+    {
+      "month": "2026-03",
+      "city": 40580,
+      "village": null,
+      "status": "press",
+      "source": "https://today.lorientlejour.com/article/1501519/generator-rates-rise-again-in-lebanon-on-march-bills.html",
+      "fetched": "2026-12-22"
+    },
+    {
+      "month": "2026-04",
+      "city": 49395,
+      "village": null,
+      "status": "press",
+      "source": "needs a page URL",
+      "fetched": "2026-12-22"
+    },
+    {
+      "month": "2026-06",
+      "city": 41973,
+      "village": null,
+      "status": "press",
+      "source": "https://today.lorientlejour.com/article/1539683/generator-tariffs-drop-by-nearly-10-in-lebanon.html",
+      "fetched": "2026-12-22"
+    },
+    {
+      "month": "2026-08",
+      "city": 48241,
+      "village": null,
+      "status": "press",
+      "source": "https://www.annahar.com/lebanon/342933/",
+      "fetched": "2026-12-22"
+    },
+    {
+      "month": "2026-09",
+      "city": 52840,
+      "village": 58124,
+      "status": "official",
+      "source": "https://www.energyandwater.gov.lb/ar/details/101205/sep-2026",
+      "fetched": "2026-12-22",
+      "dieselCan20L": 2675217
+    },
+    {
+      "month": "2026-10",
+      "city": 52622,
+      "village": 57884,
+      "status": "official",
+      "source": "https://www.energyandwater.gov.lb/ar/details/101222/oct-2026",
+      "fetched": "2026-12-22",
+      "dieselCan20L": 2662915
+    },
+    {
+      "month": "2026-11",
+      "city": 50382,
+      "village": 55420,
+      "dieselCan20L": 2536417,
+      "status": "press",
+      "source": "https://www.tayyar.org/News/Lebanon/750889/_guid=750889",
+      "fetched": "2026-12-22"
+    }
   ]
 }

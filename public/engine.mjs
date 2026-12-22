@@ -22,15 +22,22 @@ export function priceFor(pack, month, zone) {
 }
 
 export function check(pack, input) {
-  const { month, zone, amps, kwh, charged } = input;
+  const { month, zone, amps, kwh, charged, priceOverride } = input;
   if (!Number.isInteger(kwh) || kwh < 0) return { ok: false, error: 'kWh must be a whole number, 0 or more' };
   if (charged !== undefined && (!Number.isInteger(charged) || charged < 0)) {
     return { ok: false, error: 'charged amount must be a whole number of lira' };
   }
   const fx = fixedCharge(pack, amps);
   if (fx.error) return { ok: false, error: fx.error };
-  const pr = priceFor(pack, month, zone);
-  if (pr.error) return { ok: false, error: pr.error };
+  let pr;
+  if (priceOverride !== undefined) {
+    // the customer holds the ministry notice for this month and types its price: used as given, labelled as theirs
+    if (!Number.isInteger(priceOverride) || priceOverride <= 0) return { ok: false, error: 'price on your notice must be a whole number of lira, above 0' };
+    pr = { value: priceOverride, status: 'notice', source: 'ministry notice held by the customer' };
+  } else {
+    pr = priceFor(pack, month, zone);
+    if (pr.error) return { ok: false, error: pr.error };
+  }
   const energy = kwh * pr.value;
   const lawful = fx.value + energy;
   const out = { ok: true, month, zone, amps, kwh, fixed: fx.value, pricePerKwh: pr.value, energy, lawful, tariffStatus: pr.status, source: pr.source };
@@ -41,6 +48,6 @@ export function check(pack, input) {
     out.effectivePricePerKwh = kwh > 0 ? Math.round(charged / kwh) : null;
   }
   // an overcharge is a legal claim only when the tariff row comes from the ministry document itself
-  out.canClaimOvercharge = pr.status === 'official';
+  out.canClaimOvercharge = pr.status === 'official' || pr.status === 'notice';
   return out;
 }

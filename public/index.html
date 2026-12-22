@@ -110,6 +110,7 @@ a{color:inherit;text-decoration-thickness:1px}
       <div><label for="kwh" id="lKwh"></label><input id="kwh" type="number" inputmode="numeric" min="0" step="1" value="100"></div>
       <div><label for="charged" id="lCharged"></label><input id="charged" type="number" inputmode="numeric" min="0" step="1" placeholder="4000000"></div>
     </div>
+    <label for="po" id="lPo"></label><input id="po" type="number" inputmode="numeric" min="1" step="1" placeholder="">
     <button class="go" id="go" type="submit"></button>
   </form>
 
@@ -150,20 +151,20 @@ const T = {
     lede: 'Every month the generator owner hands you a bill. The Energy Ministry publishes the price he is allowed to charge. This puts the two side by side.',
     fact: (a, b, pct) => `In ministry notices, the price went from <b>${a.price}</b> LL per kWh in ${a.m} to <b>${b.price}</b> in ${b.m}, <b>${pct}%</b> more.`,
     chartcap: 'Price per kWh in cities, from each monthly notice. Filled dot: read from the ministry file. Hollow dot: press copy of the notice, not yet matched to the ministry page.',
-    slip: 'What does your paper say?', month: 'Month of the bill', zone: 'Where you live', city: 'City, crowded area, below 700 m', village: 'Village, scattered area, above 700 m',
+    slip: 'What does your paper say?', month: 'Month of the bill', zone: 'Where you live', city: 'City (the lower price)', village: 'Network over 300 m, scattered area or village above 700 m (the higher price)',
     amps: 'Your amps (5, 10, 15 ...)', kwh: 'kWh on your meter', charged: 'What he asked you to pay (LL)', go: 'Print what it should say',
     r_title: 'KAHRABA CHECK', r_month: 'Month', r_area: 'Area', r_city: 'city', r_village: 'village', r_fixed: (a) => `Fixed charge, ${a} A`, r_energy: (k, p) => `${k} kWh x ${p}`,
     r_lawful: 'BILL AT TARIFF', r_paid: 'YOU WERE ASKED', r_diff: 'DIFFERENCE', r_effective: 'You pay per kWh, all in', r_allowed: 'Tariff allows, all in',
     r_src: 'Source', ll: 'LL', stampOver: 'OVER', stampOk: 'CHECKS OUT', stampMaybe: 'UNCONFIRMED', stampUnder: 'UNDER',
     noteOver: (d, pct) => `You were asked for ${d} LL more than the tariff, ${pct}% over.`, noteMaybe: (d, pct) => `If the press copy is right, you were asked for ${d} LL more, ${pct}% over.`,
     noteOk: 'Your paper matches the tariff.', noteUnder: 'You were asked for less than the tariff.',
-    notePress: 'This month price is a press copy of the ministry notice. We have not matched it to the ministry page yet, so this is an estimate and not a claim of overcharge.',
+    notePress: 'This month price is a press copy of the ministry notice. We have not matched it to the ministry page yet, so this is an estimate and not a claim of overcharge. To get a firm answer, ask the generator owner for the ministry notice for this month (he must display it) and type the price printed on it in the last box.',
     noteNoPaid: 'Add what he asked you to pay to see the difference.',
     banned: 'Not allowed on top (ministry notice): VAT unless he is registered, maintenance or any other fee, an extra fee for solar users.',
     saveCard: 'Save as picture', print: 'Print the complaint', copy: 'Copy complaint',
     sheetTitle: 'Complaint to send', err: 'Cannot print this one: ',
     ledgerTitle: 'Every price this page uses, with its source', thM: 'Month', thC: 'City LL/kWh', thV: 'Village LL/kWh', thS: 'Source', official: 'ministry file', press: 'press copy', pending: 'not recorded',
-    nbTitle: 'Your notebook', nbIntro: 'Keep each month check, private to you. Saved in the Amplify database; row-level security means no one else can read your rows.', email: 'Email', password: 'Password (8+ characters)', signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', signedAs: (e) => `Signed in as ${e}`, saveCheck: 'Save this check', saved: 'Saved to your notebook.', nbEmpty: 'Nothing saved yet. Run a check and press Save this check.', del: 'Delete', authErr: 'Could not sign in: ', nbOver: 'over', nbUnder: 'under', nbOk: 'matches', nbAsked: 'asked',
+    noticePrice: 'Optional: price per kWh printed on the ministry notice you hold (LL)', noteNotice: 'Price taken from the ministry notice you hold, as you typed it. We have not checked that notice; keep a copy or a photo of it.', nbTitle: 'Your notebook', nbIntro: 'Keep each month check, private to you. Saved in the Amplify database; row-level security means no one else can read your rows.', email: 'Email', password: 'Password (8+ characters)', signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', signedAs: (e) => `Signed in as ${e}`, saveCheck: 'Save this check', saved: 'Saved to your notebook.', nbEmpty: 'Nothing saved yet. Run a check and press Save this check.', del: 'Delete', authErr: 'Could not sign in: ', nbOver: 'over', nbUnder: 'under', nbOk: 'matches', nbAsked: 'asked',
     feedLive: (n) => `Prices read live from the Amplify database (${n} rows, public read-only).`, feedOff: (n) => `Prices from the copy bundled with this page (${n} rows); the live database was not reachable.`, foot: 'Prices come from the Lebanese Energy and Water Ministry monthly notices. Your numbers stay in your browser unless you sign in and press Save this check. This page is not legal advice; it shows the arithmetic and where each number came from.',
     sheet: (r) => `To: Consumer Protection, Ministry of Economy and Trade\nSubject: Private generator bill above the Energy Ministry tariff\n\nMonth ${r.month}, ${r.zone}, capacity ${r.amps} A, meter ${r.kwh} kWh.\nTariff: ${r.pricePerKwh.toLocaleString('en')} LL per kWh plus fixed ${r.fixed.toLocaleString('en')} LL.\nBill at tariff: ${r.lawful.toLocaleString('en')} LL\nAmount requested: ${r.charged.toLocaleString('en')} LL\nDifference: ${r.difference.toLocaleString('en')} LL\nSource of the tariff: ${r.source}\n\nPlease verify this charge with the operator.\nName / address / phone:`
   },
@@ -173,20 +174,20 @@ const T = {
     lede: 'كل شهر صاحب المولّد بيعطيك فاتورة. وزارة الطاقة بتنشر السعر المسموح. هون منحط الاثنين جنب بعض.',
     fact: (a, b, pct) => `بحسب بيانات الوزارة، السعر راح من <b>${a.price}</b> ل.ل. للكيلوواط ساعة بـ${a.m} إلى <b>${b.price}</b> بـ${b.m}، يعني <b>${pct}%</b> زيادة.`,
     chartcap: 'سعر الكيلوواط ساعة في المدن، من كل بيان شهري. النقطة المعبّأة: مقروءة من ملف الوزارة. النقطة الفارغة: نسخة صحفية من البيان لم تُطابَق بعد مع صفحة الوزارة.',
-    slip: 'شو مكتوب بورقتك؟', month: 'شهر الفاتورة', zone: 'وين ساكن', city: 'مدينة، منطقة مكتظة، أقل من 700 م', village: 'قرية، منطقة متباعدة، أكثر من 700 م',
+    slip: 'شو مكتوب بورقتك؟', month: 'شهر الفاتورة', zone: 'وين ساكن', city: 'مدينة (السعر الأدنى)', village: 'امتداد الشبكة أكثر من 300 م، أو منطقة متباعدة، أو قرية فوق 700 م (السعر الأعلى)',
     amps: 'الأمبيرات (5، 10، 15 ...)', kwh: 'كيلوواط ساعة على العداد', charged: 'شو طلب منك تدفع (ل.ل.)', go: 'اطبع شو لازم تكون',
     r_title: 'فحص كهرباء', r_month: 'الشهر', r_area: 'المنطقة', r_city: 'مدينة', r_village: 'قرية', r_fixed: (a) => `الشطر الثابت، ${a} أمبير`, r_energy: (k, p) => `${k} ك.و.س × ${p}`,
     r_lawful: 'الفاتورة وفق التسعيرة', r_paid: 'المطلوب منك', r_diff: 'الفرق', r_effective: 'بتدفع للكيلوواط ساعة، شامل', r_allowed: 'التسعيرة بتسمح، شامل',
     r_src: 'المصدر', ll: 'ل.ل.', stampOver: 'زيادة', stampOk: 'مضبوطة', stampMaybe: 'غير مؤكد', stampUnder: 'أقل',
     noteOver: (d, pct) => `طلبوا منك ${d} ل.ل. أكثر من التسعيرة، يعني ${pct}% زيادة.`, noteMaybe: (d, pct) => `إذا كانت النسخة الصحفية صحيحة، طلبوا منك ${d} ل.ل. أكثر، يعني ${pct}% زيادة.`,
     noteOk: 'ورقتك مطابقة للتسعيرة.', noteUnder: 'طلبوا منك أقل من التسعيرة.',
-    notePress: 'سعر هالشهر من نسخة صحفية لبيان الوزارة ولم نطابقه بعد مع صفحة الوزارة، فهو تقدير وليس ادعاء مخالفة.',
+    notePress: 'سعر هالشهر من نسخة صحفية لبيان الوزارة ولم نطابقه بعد مع صفحة الوزارة، فهو تقدير وليس ادعاء مخالفة. للحصول على جواب نهائي، اطلب من صاحب المولّد بيان الوزارة لهذا الشهر (يجب أن يعلّقه) واكتب السعر المطبوع عليه في الخانة الأخيرة.',
     noteNoPaid: 'اكتب المبلغ المطلوب منك لنعرض الفرق.',
     banned: 'ممنوع إضافته (بيان الوزارة): ضريبة القيمة المضافة لغير المسجّل، رسوم صيانة أو غيرها، رسم إضافي لمستخدمي الطاقة الشمسية.',
     saveCard: 'احفظها كصورة', print: 'اطبع الشكوى', copy: 'انسخ الشكوى',
     sheetTitle: 'الشكوى للإرسال', err: 'ما قدرنا نطبعها: ',
     ledgerTitle: 'كل الأسعار المستعملة هون مع مصدرها', thM: 'الشهر', thC: 'مدينة ل.ل./ك.و.س', thV: 'قرية ل.ل./ك.و.س', thS: 'المصدر', official: 'ملف الوزارة', press: 'نسخة صحفية', pending: 'غير مسجّل',
-    nbTitle: 'دفترك', nbIntro: 'احفظ فحص كل شهر، خاص فيك. محفوظ في قاعدة بيانات Amplify؛ وبفضل أمان الصفوف ما حدا غيرك بيقدر يقرأ صفوفك.', email: 'البريد الإلكتروني', password: 'كلمة السر (8 أحرف على الأقل)', signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', signedAs: (e) => `مسجّل باسم ${e}`, saveCheck: 'احفظ هالفحص', saved: 'انحفظ بدفترك.', nbEmpty: 'ما في شي محفوظ. اعمل فحص واضغط احفظ هالفحص.', del: 'احذف', authErr: 'تعذر الدخول: ', nbOver: 'زيادة', nbUnder: 'أقل', nbOk: 'مطابقة', nbAsked: 'المطلوب',
+    noticePrice: 'اختياري: سعر الكيلوواط ساعة المكتوب على بيان الوزارة الذي بحوزتك (ل.ل.)', noteNotice: 'السعر مأخوذ من بيان الوزارة الذي بحوزتك كما كتبته. لم نتحقق من البيان؛ احتفظ بنسخة أو صورة عنه.', nbTitle: 'دفترك', nbIntro: 'احفظ فحص كل شهر، خاص فيك. محفوظ في قاعدة بيانات Amplify؛ وبفضل أمان الصفوف ما حدا غيرك بيقدر يقرأ صفوفك.', email: 'البريد الإلكتروني', password: 'كلمة السر (8 أحرف على الأقل)', signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', signedAs: (e) => `مسجّل باسم ${e}`, saveCheck: 'احفظ هالفحص', saved: 'انحفظ بدفترك.', nbEmpty: 'ما في شي محفوظ. اعمل فحص واضغط احفظ هالفحص.', del: 'احذف', authErr: 'تعذر الدخول: ', nbOver: 'زيادة', nbUnder: 'أقل', nbOk: 'مطابقة', nbAsked: 'المطلوب',
     feedLive: (n) => `الأسعار مقروءة مباشرة من قاعدة بيانات Amplify (${n} صفاً، قراءة فقط للعموم).`, feedOff: (n) => `الأسعار من النسخة المرفقة بالصفحة (${n} صفاً)؛ تعذر الوصول إلى قاعدة البيانات.`, foot: 'الأسعار من بيانات وزارة الطاقة والمياه الشهرية. أرقامك بتبقى بمتصفحك إلا إذا سجّلت الدخول وضغطت احفظ هالفحص. هذه الصفحة ليست استشارة قانونية؛ بتعرض الحساب ومصدر كل رقم.',
     sheet: (r) => `إلى: مديرية حماية المستهلك، وزارة الاقتصاد والتجارة\nالموضوع: فاتورة مولّد خاص تتجاوز تسعيرة وزارة الطاقة\n\nالشهر ${r.month}، المنطقة ${r.zone === 'city' ? 'مدينة' : 'قرية'}، القدرة ${r.amps} أمبير، العداد ${r.kwh} ك.و.س.\nالتسعيرة: ${r.pricePerKwh.toLocaleString('ar-LB-u-nu-latn')} ل.ل. للكيلوواط ساعة + شطر ثابت ${r.fixed.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nالفاتورة وفق التسعيرة: ${r.lawful.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nالمبلغ المطلوب: ${r.charged.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nالفرق: ${r.difference.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nمصدر التسعيرة: ${r.source}\n\nيرجى التحقق من هذا المبلغ مع صاحب المولّد.\nالاسم / العنوان / الهاتف:`
   }
@@ -233,7 +234,7 @@ function labels() {
   const night = document.documentElement.dataset.night === '1';
   $('night').textContent = night ? x.nightOff : x.nightOn;
   $('h1').textContent = x.h1; $('lede').textContent = x.lede; $('slipTitle').textContent = x.slip;
-  $('lMonth').textContent = x.month; $('lZone').textContent = x.zone; $('lAmps').textContent = x.amps; $('lKwh').textContent = x.kwh; $('lCharged').textContent = x.charged; $('go').textContent = x.go;
+  $('lMonth').textContent = x.month; $('lZone').textContent = x.zone; $('lAmps').textContent = x.amps; $('lKwh').textContent = x.kwh; $('lCharged').textContent = x.charged; $('lPo').textContent = x.noticePrice; $('go').textContent = x.go;
   $('ledgerTitle').textContent = x.ledgerTitle; $('thM').textContent = x.thM; $('thC').textContent = x.thC; $('thV').textContent = x.thV; $('thS').textContent = x.thS; $('foot').textContent = x.foot; $('feed').textContent = feed.live ? x.feedLive(feed.rows) : x.feedOff(feed.rows);
   const zv = $('zone').value || 'city'; $('zone').innerHTML = `<option value="city">${x.city}</option><option value="village">${x.village}</option>`; $('zone').value = zv;
   const mv = $('month').value || '2026-01';
@@ -253,6 +254,7 @@ function render(e) {
   const x = t(); const v = (id) => $(id).value.trim();
   const input = { month: v('month'), zone: v('zone'), amps: Number(v('amps')), kwh: Number(v('kwh')) };
   if (v('charged') !== '') input.charged = Number(v('charged'));
+  if (v('po') !== '') input.priceOverride = Number(v('po'));
   const r = check(pack, input); const out = $('out');
   last = r;
   if (!r.ok) { out.innerHTML = `<div class="err">${esc(x.err + r.error)}</div>`; return; }
@@ -277,7 +279,8 @@ function render(e) {
     else if (r.verdict === 'exact') { rows.push(plain(esc(x.noteOk), 'note')); stamp = ['ok', x.stampOk]; }
     else { rows.push(plain(esc(x.noteUnder), 'note')); stamp = ['ok', x.stampUnder]; }
   } else { rows.push(plain(esc(x.noteNoPaid), 'note')); }
-  if (!r.canClaimOvercharge) rows.push(plain(esc(x.notePress), 'note'));
+  if (r.tariffStatus === 'notice') rows.push(plain(esc(x.noteNotice), 'note'));
+  else if (!r.canClaimOvercharge) rows.push(plain(esc(x.notePress), 'note'));
   rows.push(plain('', 'rule'));
   rows.push(plain(`${x.r_src}: ${r.source.startsWith('http') ? esc(r.source.replace(/^https?:\/\//, '')) : esc(r.source)}`, 'note'));
   rows.push(plain(esc(x.banned), 'note'));

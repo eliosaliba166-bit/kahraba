@@ -5,8 +5,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import assert from 'node:assert/strict';
 
 const root = process.env.KAHRABA_DIR || 'C:/Users/Admin/Desktop/MoneyMaker/next-competition/aws/kahraba';
-const file = readdirSync(root + '/migrations').filter((f) => f.endsWith('.sql')).sort().pop();
-const sql = readFileSync(root + '/migrations/' + file, 'utf8');
+const files = readdirSync(root + '/migrations').filter((f) => f.endsWith('.sql')).sort();
+const sqls = files.map((f) => readFileSync(root + '/migrations/' + f, 'utf8'));
 const pack = JSON.parse(readFileSync(root + '/public/tariffs.json', 'utf8'));
 const A = 'user-a', B = 'user-b';
 
@@ -21,7 +21,7 @@ await db.exec(`
   grant execute on function auth.uid() to anon, authenticated;
   grant select on auth."user" to authenticated;
 `);
-await db.exec(sql);
+for (const s of sqls) await db.exec(s);
 await db.exec('grant usage on all sequences in schema public to authenticated');
 
 let passed = 0;
@@ -36,8 +36,8 @@ const count = async (role, uid, table) => (await as(role, uid, () => db.query(`s
 
 assert.equal(await count('anon', '', 'tariff_months'), pack.months.length); ok('anon reads the whole seeded ledger');
 assert.equal(await count('authenticated', A, 'tariff_months'), pack.months.length); ok('signed-in user reads the ledger');
-const official = (await db.query("select count(*)::int c from tariff_months where status='official' and source like 'https://energyandwater.gov.lb/%'")).rows[0].c;
-assert.equal(official, pack.months.filter((m) => m.status === 'official').length); ok('every official row points at the ministry site');
+const official = (await db.query("select count(*)::int c from tariff_months where status='official' and (source like 'https://energyandwater.gov.lb/%' or source like 'https://www.energyandwater.gov.lb/%')")).rows[0].c;
+assert.equal(official, pack.months.filter((m) => m.status === 'official').length); ok('every official row points at the ministry site, and the database agrees with tariffs.json on which rows are official');
 assert.ok(await as('authenticated', A, () => denied(() => db.query("insert into tariff_months values ('x','2026-12',1,1,null,'press','s','2026-12-22')")))); ok('signed-in user cannot write the ledger');
 assert.ok(await as('anon', '', () => denied(() => db.query('update tariff_months set city=1')))); ok('anon cannot change the ledger');
 assert.ok(await as('anon', '', () => denied(() => db.query('select * from saved_checks')))); ok('anon has no grant on private bills');
