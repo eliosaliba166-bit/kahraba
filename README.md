@@ -44,7 +44,7 @@ The bill maths runs in the browser (`public/engine.mjs`), so a paused free-tier 
 
 ## Proof you can open
 - `proof/`: real command output for the skill install and each deploy, and a live two-account privacy check.
-- Engine tests: `node --test engine.test.mjs` (14 tests: hand-computed bills, rejected inputs, press months cannot claim an overcharge, notice price used and labelled, every ledger row has a source).
+- Engine tests: `node --test engine.test.mjs` (16 tests: hand-computed bills, rejected inputs, press months cannot claim an overcharge, notice price used and labelled, every ledger row has a source).
 - Database rules: `db/rls.test.mjs` runs the actual migration in a real Postgres (PGlite) and checks 24 rules: user B cannot read, change or take over user A's rows; the ledger cannot be written; official rows must point at the ministry; and the community function hides a month until 5 different people reported it, never counts press months and never returns an identifier.
 - Lighthouse (mobile, production): Performance 96, Accessibility 100, Best Practices 100, SEO 100, layout shift 0 (proof/lighthouse-summary.txt).
 - Lighthouse 13.9.1 agentic-browsing category (preview site): 100, after `llms.txt` got links. The page also registers a WebMCP tool, `check_generator_bill`, where the browser supports it (not measured by Lighthouse in headless mode).
