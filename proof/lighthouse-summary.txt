@@ -5,3 +5,5 @@ History in the same session: first run Performance 78 (layout shift 0.52 from co
 Full report: lighthouse-mobile-production-2026-12-22.json
 
 Second audit with Lighthouse 13.9.1 (agentic browsing category, preview site, 2026-12-22): Performance 97 | Accessibility 100 | Best Practices 100 | SEO 100 | Agentic Browsing 100 (was 67 until llms.txt got links). A WebMCP tool, check_generator_bill, is registered in the page where the browser supports navigator.modelContext; the headless Lighthouse run does not expose that API, so the tool registration itself is not measured.
+
+Third audit, final preview build (2026-12-22 evening, Lighthouse 13.9.1, mobile): run A Performance 99, Accessibility 100, Best Practices 100, SEO 100, Agentic Browsing 100 (LCP 1.4 s, TBT 120 ms); run B Performance 96, same other scores. One earlier run during heavy machine load scored Performance 78 and SEO 92 (a robots.txt fetch failed in that run; robots.txt answers 200 in 0.3 s) and is not representative.
