@@ -134,7 +134,7 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797940764';
+import { check } from './engine.mjs?v=1797941427';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -158,7 +158,7 @@ const T = {
     h1: 'Check the paper before you pay the man.',
     lede: 'Every month the generator owner hands you a bill. The Energy Ministry publishes the price he is allowed to charge. This puts the two side by side.',
     fact: (a, b, pct, pk) => `In ministry files and pages, the price went from <b>${a.price}</b> LL per kWh in ${a.m} to <b>${b.price}</b> in ${b.m}, <b>${pct}%</b> more. The peak was <b>${pk.price}</b> in ${pk.m}.`,
-    chartcap: 'Price per kWh in cities, from each monthly notice. Filled dot: read from the ministry file. Hollow dot: press copy of the notice, not yet matched to the ministry page.',
+    chartcap: 'Price per kWh in cities, from each monthly notice. Filled dot: read from a ministry file or page. Hollow dot: press copy of the notice, not yet matched to the ministry page.',
     slip: 'What does your paper say?', month: 'Month of the bill', zone: 'Where you live', city: 'City (the lower price)', village: 'Network over 300 m, scattered area or village above 700 m (the higher price)',
     amps: 'Your amps (5, 10, 15 ...)', kwh: 'kWh on your meter', charged: 'What he asked you to pay (LL)', go: 'Print what it should say',
     r_title: 'KAHRABA CHECK', r_month: 'Month', r_area: 'Area', r_city: 'city', r_village: 'village', r_fixed: (a) => `Fixed charge, ${a} A`, r_energy: (k, p) => `${k} kWh x ${p}`,
@@ -183,7 +183,7 @@ Check yours: https://kahraba.amplify.app`, waAsk: (r) => `Hello, can you show me
     h1: 'دقّق الورقة قبل ما تدفع.',
     lede: 'كل شهر صاحب المولّد بيعطيك فاتورة. وزارة الطاقة بتنشر السعر المسموح. هون منحط الاثنين جنب بعض.',
     fact: (a, b, pct, pk) => `بحسب ملفات الوزارة وصفحاتها، السعر راح من <b>${a.price}</b> ل.ل. للكيلوواط ساعة بـ${a.m} إلى <b>${b.price}</b> بـ${b.m}، يعني <b>${pct}%</b> زيادة. وكان الذروة <b>${pk.price}</b> بـ${pk.m}.`,
-    chartcap: 'سعر الكيلوواط ساعة في المدن، من كل بيان شهري. النقطة المعبّأة: مقروءة من ملف الوزارة. النقطة الفارغة: نسخة صحفية من البيان لم تُطابَق بعد مع صفحة الوزارة.',
+    chartcap: 'سعر الكيلوواط ساعة في المدن، من كل بيان شهري. النقطة المعبّأة: مقروءة من ملف أو صفحة للوزارة. النقطة الفارغة: نسخة صحفية من البيان لم تُطابَق بعد مع صفحة الوزارة.',
     slip: 'شو مكتوب بورقتك؟', month: 'شهر الفاتورة', zone: 'وين ساكن', city: 'مدينة (السعر الأدنى)', village: 'امتداد الشبكة أكثر من 300 م، أو منطقة متباعدة، أو قرية فوق 700 م (السعر الأعلى)',
     amps: 'الأمبيرات (5، 10، 15 ...)', kwh: 'كيلوواط ساعة على العداد', charged: 'شو طلب منك تدفع (ل.ل.)', go: 'اطبع شو لازم تكون',
     r_title: 'فحص كهرباء', r_month: 'الشهر', r_area: 'المنطقة', r_city: 'مدينة', r_village: 'قرية', r_fixed: (a) => `الشطر الثابت، ${a} أمبير`, r_energy: (k, p) => `${k} ك.و.س × ${p}`,
@@ -238,9 +238,9 @@ function chartAndFact() {
   const pts = rows.map((r) => [X(r.month), Y(r.city), r]);
   const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
   const dots = pts.map(([x, y, r]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${r.status === 'official' ? 'var(--ink)' : 'var(--room)'}" stroke="var(--ink)" stroke-width="2"><title>${esc(monthName(r.month))}: ${fmt(r.city)} (${r.status === 'official' ? t().official : t().press})</title></circle>`).join('');
-  const label = (p, anchor) => `<text x="${p[0].toFixed(1)}" y="${(p[1] - 9).toFixed(1)}" font-size="11" text-anchor="${anchor}" fill="var(--ink)" font-family="ui-monospace,Consolas,monospace">${fmt(p[2].city)}</text>`;
+  const label = (p, anchor, dy = -9) => `<text x="${p[0].toFixed(1)}" y="${(p[1] + dy).toFixed(1)}" font-size="11" text-anchor="${anchor}" fill="var(--ink)" font-family="ui-monospace,Consolas,monospace">${fmt(p[2].city)}</text>`;
   const pk = pts.reduce((a, b) => (b[2].city > a[2].city ? b : a));
-  $('chart').innerHTML = `<svg class="line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t().chartcap)}"><path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>${dots}${label(pts[0], 'start')}${label(pk, pk === pts[0] ? 'start' : 'middle')}${Math.abs(pts[pts.length - 1][0] - pk[0]) > 34 ? label(pts[pts.length - 1], 'end') : ''}<text x="${padL}" y="${H - 6}" font-size="10" fill="var(--soft)">${esc(monthName(rows[0].month))}</text><text x="${W - padR}" y="${H - 6}" font-size="10" text-anchor="end" fill="var(--soft)">${esc(monthName(rows[rows.length - 1].month))}</text></svg>`;
+  $('chart').innerHTML = `<svg class="line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t().chartcap)}"><path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>${dots}${label(pts[0], 'start')}${label(pk, pk === pts[0] ? 'start' : 'middle')}${(() => { const lo = pts.filter((p) => p[2].status === 'official'); const l = lo[lo.length - 1]; return l && l !== pk && l !== pts[0] ? label(l, 'middle', 20) : ''; })()}<text x="${padL}" y="${H - 6}" font-size="10" fill="var(--soft)">${esc(monthName(rows[0].month))}</text><text x="${W - padR}" y="${H - 6}" font-size="10" text-anchor="end" fill="var(--soft)">${esc(monthName(rows[rows.length - 1].month))}</text></svg>`;
   $('chartcap').textContent = t().chartcap;
 }
 
@@ -364,7 +364,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797940764'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797941427'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {
