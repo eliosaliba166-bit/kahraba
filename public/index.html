@@ -27,7 +27,7 @@ h1{font-size:clamp(1.9rem,7.5vw,2.6rem);line-height:1.1;margin:26px 0 10px;font-
 .lede{color:var(--soft);margin:0 0 6px}
 .fact{margin:14px 0 4px;font-size:.98rem}
 .fact b{font-variant-numeric:tabular-nums}
-svg.line{width:100%;height:auto;display:block;margin:6px 0 2px}
+svg.line{width:100%;height:auto;display:block;margin:6px 0 2px;direction:ltr;overflow:visible}
 .cap{font-size:.82rem;color:var(--soft)}
 
 /* the slip the generator man hands you */
@@ -134,7 +134,7 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797939540';
+import { check } from './engine.mjs?v=1797939985';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -363,7 +363,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797939540'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797939985'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {
