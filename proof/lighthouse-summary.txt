@@ -1,0 +1,5 @@
+Lighthouse 13.9.1, mobile emulation (default), production https://kahraba.amplify.app/, 2026-12-22 (single run; scores vary a few points between runs)
+Final run: Performance 96 | Accessibility 100 | Best Practices 100 | SEO 100
+FCP 1.2 s | LCP 1.2 s | Total Blocking Time 150 ms | Cumulative Layout Shift 0 | Speed Index 4.2 s (the Speed Index varies most between runs)
+History in the same session: first run Performance 78 (layout shift 0.52 from content inserted after the script ran), then 94 (shift 0.14), then 96 (shift 0) after the static text, reserved chart box and static labels were added.
+Full report: lighthouse-mobile-production-2026-12-22.json

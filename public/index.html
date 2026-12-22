@@ -99,30 +99,30 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
   <div class="bar">
     <span class="brand" id="brand">Kahraba</span>
     <div class="btns">
-      <button class="chip" id="night" type="button" aria-pressed="false"></button>
-      <button class="chip" id="lang" type="button"></button>
+      <button class="chip" id="night" type="button" aria-pressed="false">Blackout</button>
+      <button class="chip" id="lang" type="button">العربية</button>
     </div>
   </div>
 
   <h1 id="h1">Check the paper before you pay the man.</h1>
   <p class="lede" id="lede">Every month the generator owner hands you a bill. The Energy Ministry publishes the price he is allowed to charge. This puts the two side by side.</p>
-  <p class="fact" id="fact">In ministry files and pages, the price went from 28,355 LL per kWh in January 2026 to 52,622 in October 2026.</p>
-  <div id="chart"></div>
-  <p class="cap" id="chartcap"></p>
+  <p class="fact" id="fact">In ministry files and pages, the price went from <b>28,355</b> LL per kWh in January 2026 to <b>52,622</b> in October 2026, <b>86%</b> more. The peak was <b>52,840</b> in September 2026.</p>
+  <div id="chart" style="aspect-ratio:320/120"></div>
+  <p class="cap" id="chartcap">Price per kWh in cities, from each monthly notice. Filled dot: read from a ministry file or page. Hollow dot: press copy of the notice, not yet matched to the ministry page.</p>
 
   <form class="slip" id="f" novalidate>
-    <h2 id="slipTitle"></h2>
-    <label for="month" id="lMonth"></label><select id="month"></select>
+    <h2 id="slipTitle">What does your paper say?</h2>
+    <label for="month" id="lMonth">Month of the bill</label><select id="month"></select>
     <div class="two">
-      <div><label for="zone" id="lZone"></label><select id="zone"></select></div>
-      <div><label for="amps" id="lAmps"></label><input id="amps" type="number" inputmode="numeric" min="5" step="5" value="10"></div>
+      <div><label for="zone" id="lZone">Where you live</label><select id="zone"></select></div>
+      <div><label for="amps" id="lAmps">Your amps (5, 10, 15 ...)</label><input id="amps" type="number" inputmode="numeric" min="5" step="5" value="10"></div>
     </div>
     <div class="two">
-      <div><label for="kwh" id="lKwh"></label><input id="kwh" type="number" inputmode="numeric" min="0" step="1" value="100"></div>
-      <div><label for="charged" id="lCharged"></label><input id="charged" type="number" inputmode="numeric" min="0" step="1" placeholder="4000000"></div>
+      <div><label for="kwh" id="lKwh">kWh on your meter</label><input id="kwh" type="number" inputmode="numeric" min="0" step="1" value="100"></div>
+      <div><label for="charged" id="lCharged">What he asked you to pay (LL)</label><input id="charged" type="number" inputmode="numeric" min="0" step="1" placeholder="4000000"></div>
     </div>
-    <label for="po" id="lPo"></label><input id="po" type="number" inputmode="numeric" min="1" step="1" placeholder="">
-    <button class="go" id="go" type="submit" disabled></button>
+    <label for="po" id="lPo">Optional: price per kWh printed on the ministry notice you hold (LL)</label><input id="po" type="number" inputmode="numeric" min="1" step="1" placeholder="">
+    <button class="go" id="go" type="submit" disabled>Print what it should say</button>
   </form>
 
   <script>document.getElementById("f").addEventListener("submit",function(e){e.preventDefault()})</script>
@@ -131,10 +131,10 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
   <section class="nb" id="community" aria-live="polite" hidden></section>
 
   <details id="ledger">
-    <summary id="ledgerTitle"></summary>
+    <summary id="ledgerTitle">Every price this page uses, with its source</summary>
     <table><thead><tr><th id="thM"></th><th id="thC"></th><th id="thV"></th><th id="thS"></th></tr></thead><tbody id="ledgerBody"></tbody></table>
   </details>
-  <p class="cap" id="feed"></p>
+  <p class="cap" id="feed">Prices read live from the Amplify database.</p>
   <section class="about" id="about" lang="en" dir="ltr">
     <h2>About this checker</h2>
     <p>Kahraba checks a Lebanese private-generator bill against the Ministry of Energy and Water tariff. The rule: <b>bill = fixed charge by amps + kWh on your meter x the month's price per kWh</b>. The fixed charge is 385,000 LL for 5 A, 685,000 LL for 10 A, plus 300,000 LL for each extra 5 A.</p>
@@ -142,11 +142,11 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
     <p>Sources: official months are read from the ministry's own files and pages, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2025-12-31.doc" rel="noopener">December 2025</a>, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc" rel="noopener">January 2026</a>, <a href="https://www.energyandwater.gov.lb/ar/details/101205/sep-2026" rel="noopener">September 2026</a> and <a href="https://www.energyandwater.gov.lb/ar/details/101222/oct-2026" rel="noopener">October 2026</a>. Other months are press copies of ministry notices: they get an UNCONFIRMED stamp and never produce a complaint.</p>
     <p>Built on AWS Amplify Gen 3 (hosting, Postgres, sign-in, row-level security) with the Agent Toolkit Amplify skill. Code (MIT): <a href="https://github.com/eliosaliba166-bit/kahraba" rel="noopener">github.com/eliosaliba166-bit/kahraba</a>. Proof of tests, deploys and the live privacy check is in the repository's proof folder: 24 database rules, 14 engine tests, 0 accessibility violations (axe-core) in English and Arabic.</p>
   </section>
-  <p class="foot" id="foot"></p>
+  <p class="foot" id="foot">Prices come from the Lebanese Energy and Water Ministry monthly notices. Your numbers stay in your browser unless you sign in and press Save this check. This page is not legal advice; it shows the arithmetic and where each number came from.</p>
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797942348';
+import { check } from './engine.mjs?v=1797942665';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -376,7 +376,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797942348'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797942665'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {

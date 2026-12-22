@@ -30,7 +30,8 @@ Check by hand: January 2026, 10 A, city, 100 kWh -> 685,000 + 100 x 28,355 = 3,5
 - `proof/`: real command output for the skill install and each deploy, and a live two-account privacy check.
 - Engine tests: `node --test engine.test.mjs` (14 tests: hand-computed bills, rejected inputs, press months cannot claim an overcharge, notice price used and labelled, every ledger row has a source).
 - Database rules: `db/rls.test.mjs` runs the actual migration in a real Postgres (PGlite) and checks 24 rules: user B cannot read, change or take over user A's rows; the ledger cannot be written; official rows must point at the ministry; and the community function hides a month until 5 different people reported it, never counts press months and never returns an identifier.
-- Not run: the Amplify `db lint` security check (needs Docker or psql, which the author's laptop does not have).
+- Lighthouse (mobile, production): Performance 96, Accessibility 100, Best Practices 100, SEO 100, layout shift 0 (proof/lighthouse-summary.txt).
+- Not run: the Amplify `db lint` security check (needs Docker or psql, which the author laptop does not have).
 
 ## Run it
 ```
