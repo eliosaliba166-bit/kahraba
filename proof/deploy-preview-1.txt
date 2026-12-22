@@ -1,0 +1,21 @@
+2026-12-22T08:54:50Z
+$ aws amplifygen3 deploy --prebuilt public --region eu-west-1
+Deploying to App "kahraba"
+-> Uploading files
+OK Files uploaded in 5.0s
+
+DeploymentID bcrgkywzur created in Environment preview!
+  Visit:    URL Pending
+  Monitor:  https://eu-west-1.console.aws.amazon.com/amplifygen3/apps/kahraba/deployments/preview/bcrgkywzur
+The deployment URL will be shown once the deployment completes.
+  -> Queued...
+  OK Built in 0.6s
+  OK Deployed in 1.4s
+  OK Deployment succeeded! (4.0s)
+
+DeploymentID bcrgkywzur created in Environment preview!
+  Visit:    https://preview-5jnc--kahraba.amplify.app
+  Monitor:  https://eu-west-1.console.aws.amazon.com/amplifygen3/apps/kahraba/deployments/preview/bcrgkywzur
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+OK https://preview-5jnc--kahraba.amplify.app answers 200 after 1s
+exit=0

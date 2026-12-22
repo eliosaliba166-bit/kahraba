@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { check, fixedCharge, priceFor } from './public/engine.mjs';
+
+const pack = JSON.parse(readFileSync(new URL('./public/tariffs.json', import.meta.url), 'utf8'));
+
+test('fixed charge matches the ministry table', () => {
+  assert.equal(fixedCharge(pack, 5).value, 385000);
+  assert.equal(fixedCharge(pack, 10).value, 685000);
+  assert.equal(fixedCharge(pack, 15).value, 985000);
+  assert.equal(fixedCharge(pack, 45).value, 2785000);
+});
+
+test('bad capacity is refused, not rounded', () => {
+  for (const a of [0, 4, 7, 12, -5, 2.5, NaN]) assert.ok(fixedCharge(pack, a).error, String(a));
+});
+
+test('Jan 2026, 10 A, city, 100 kWh: 685000 + 100*28355 = 3520500', () => {
+  const r = check(pack, { month: '2026-01', zone: 'city', amps: 10, kwh: 100 });
+  assert.equal(r.lawful, 3520500);
+  assert.equal(r.canClaimOvercharge, true);
+});
+
+test('Dec 2025, 15 A, village, 50 kWh: 985000 + 50*32972 = 2633600', () => {
+  assert.equal(check(pack, { month: '2025-12', zone: 'village', amps: 15, kwh: 50 }).lawful, 2633600);
+});
+
+test('overcharge is the exact difference and the effective price is shown', () => {
+  const r = check(pack, { month: '2026-01', zone: 'city', amps: 10, kwh: 100, charged: 4000000 });
+  assert.equal(r.difference, 479500);
+  assert.equal(r.verdict, 'over');
+  assert.equal(r.effectivePricePerKwh, 40000);
+});
+
+test('undercharge and exact are reported as such', () => {
+  assert.equal(check(pack, { month: '2026-01', zone: 'city', amps: 5, kwh: 0, charged: 385000 }).verdict, 'exact');
+  assert.equal(check(pack, { month: '2026-01', zone: 'city', amps: 5, kwh: 0, charged: 300000 }).verdict, 'under');
+});
+
+test('press-only months compute but cannot claim a legal overcharge', () => {
+  const r = check(pack, { month: '2026-11', zone: 'city', amps: 10, kwh: 100, charged: 9000000 });
+  assert.equal(r.lawful, 685000 + 100 * 50382);
+  assert.equal(r.canClaimOvercharge, false);
+});
+
+test('unknown months and missing zone prices say so', () => {
+  assert.ok(check(pack, { month: '2026-12', zone: 'city', amps: 5, kwh: 1 }).error);
+  assert.ok(priceFor(pack, '2026-03', 'village').error);
+  assert.ok(check(pack, { month: '2026-01', zone: 'moon', amps: 5, kwh: 1 }).error);
+});
+
+test('no fractions or negatives accepted', () => {
+  assert.ok(check(pack, { month: '2026-01', zone: 'city', amps: 5, kwh: 1.5 }).error);
+  assert.ok(check(pack, { month: '2026-01', zone: 'city', amps: 5, kwh: -1 }).error);
+});
+
+test('ledger rows: official rows point at a ministry file; every row has a month and a source', () => {
+  for (const m of pack.months) {
+    assert.match(m.month, /^\d{4}-\d{2}$/);
+    assert.ok(m.source);
+    if (m.status === 'official') assert.match(m.source, /^https:\/\/energyandwater\.gov\.lb\/mediafiles\/prices\//);
+  }
+});

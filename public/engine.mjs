@@ -1,0 +1,46 @@
+// Kahraba engine: integer lira maths only. A bill is fixed(capacity) + kWh x price(month, zone).
+export function fixedCharge(pack, amps) {
+  const r = pack.capacityRule;
+  if (!Number.isInteger(amps) || amps < r.stepAmps || amps % r.stepAmps !== 0) {
+    return { error: `capacity must be a multiple of ${r.stepAmps} A, at least ${r.stepAmps} A` };
+  }
+  return { value: r.fixedFor5A + r.addPerExtraStep * (amps / r.stepAmps - 1) };
+}
+
+export function findMonth(pack, month) {
+  return pack.months.find((m) => m.month === month) || null;
+}
+
+// Price per kWh in lira for a zone, or an error that says why we cannot answer.
+export function priceFor(pack, month, zone) {
+  const m = findMonth(pack, month);
+  if (!m) return { error: `no published tariff for ${month} in this pack` };
+  if (zone !== 'city' && zone !== 'village') return { error: 'zone must be city or village' };
+  const p = m[zone];
+  if (!Number.isInteger(p)) return { error: `${zone} price for ${month} not recorded yet` };
+  return { value: p, status: m.status, source: m.source };
+}
+
+export function check(pack, input) {
+  const { month, zone, amps, kwh, charged } = input;
+  if (!Number.isInteger(kwh) || kwh < 0) return { ok: false, error: 'kWh must be a whole number, 0 or more' };
+  if (charged !== undefined && (!Number.isInteger(charged) || charged < 0)) {
+    return { ok: false, error: 'charged amount must be a whole number of lira' };
+  }
+  const fx = fixedCharge(pack, amps);
+  if (fx.error) return { ok: false, error: fx.error };
+  const pr = priceFor(pack, month, zone);
+  if (pr.error) return { ok: false, error: pr.error };
+  const energy = kwh * pr.value;
+  const lawful = fx.value + energy;
+  const out = { ok: true, month, zone, amps, kwh, fixed: fx.value, pricePerKwh: pr.value, energy, lawful, tariffStatus: pr.status, source: pr.source };
+  if (charged !== undefined) {
+    out.charged = charged;
+    out.difference = charged - lawful;
+    out.verdict = charged > lawful ? 'over' : charged < lawful ? 'under' : 'exact';
+    out.effectivePricePerKwh = kwh > 0 ? Math.round(charged / kwh) : null;
+  }
+  // an overcharge is a legal claim only when the tariff row comes from the ministry document itself
+  out.canClaimOvercharge = pr.status === 'official';
+  return out;
+}

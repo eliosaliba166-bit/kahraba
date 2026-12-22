@@ -1,0 +1,52 @@
+2026-12-22T09:16:47Z
+$ aws amplifygen3 deploy -e production --prebuilt public (creates the production backend; owner approved)
+Deploying to App "kahraba"
+-> Uploading files
+OK Files uploaded in 0.9s
+
+DeploymentID 2q9p5c7sse created in Environment production!
+  Visit:    URL Pending
+  Monitor:  https://eu-west-1.console.aws.amazon.com/amplifygen3/apps/kahraba/deployments/production/2q9p5c7sse
+The deployment URL will be shown once the deployment completes.
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 22s (1 applied)
+  OK Built in 0.4s
+  OK Deployed in 1.5s
+  OK Deployment succeeded! (26s)
+
+DeploymentID 2q9p5c7sse created in Environment production!
+  Visit:    https://kahraba.amplify.app
+  Monitor:  https://eu-west-1.console.aws.amazon.com/amplifygen3/apps/kahraba/deployments/production/2q9p5c7sse
+A new URL can take up to a minute to reach every edge location, so the first visitors may see intermittent errors. No action is needed.
+OK Backend READY on branch production: 1 migration applied (20261222085542_tariff_months_and_saved_checks); /health answers 200 after 1s
+OK https://kahraba.amplify.app answers 200 after 2s
+
+Warning: no file in C:/Users/Admin/Desktop/MoneyMaker/next-competition/aws/kahraba/public contains this deployment's backend URL (kahraba.backend.amplify.app), so a page built from it cannot reach the backend. A --prebuilt upload keeps what the local build inlined, and that build did not have AMPLIFY_BACKEND_URL and AMPLIFY_BACKEND_PUBLISHABLE_KEY set to this environment's values. If only server code calls the backend, it reads them when it runs: ignore this. Otherwise set both to what these print, build again and deploy again:
+  AMPLIFY_BACKEND_URL:  aws amplifygen3 backend info --app kahraba --env production --query BackendUrl --output text
+  AMPLIFY_BACKEND_PUBLISHABLE_KEY:  aws amplifygen3 backend info --app kahraba --env production --query PublishableKey --output text
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one. Set AWS_AMPLIFY_LINT_PULL=1 to let a deploy pull it, or set AWS_AMPLIFY_PSQL_BIN to a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env production
+exit=0
+2026-12-22T09:18:43Z
+$ PROD=1 bash deploy.sh
+ℹ pass 10
+ℹ fail 0
+Deploying to App "kahraba"
+-> Uploading files
+OK Files uploaded in 1.1s
+
+DeploymentID lnx20q6wnm created in Environment production!
+  Visit:    https://kahraba.amplify.app
+  Monitor:  https://eu-west-1.console.aws.amazon.com/amplifygen3/apps/kahraba/deployments/production/lnx20q6wnm
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 22s (0 applied, 1 skipped)
+  OK Built in 0.6s
+  OK Deployed in 2.0s
+  OK Deployment succeeded! (27s)
+OK Backend READY on branch production: no new migrations, 1 already applied; /health answers 200 after 1s
+OK https://kahraba.amplify.app answers 200 after 1s
+The change reaches all visitors in about 5 to 10 seconds.
+exit=0

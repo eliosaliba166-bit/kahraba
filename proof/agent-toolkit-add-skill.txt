@@ -1,0 +1,4 @@
+2026-12-22T08:41:31Z
+$ aws agent-toolkit add-skill --skill-name aws-amplify --agent claude-code --region us-east-1 --no-sign-request
+  Installed aws-amplify (v3) to Claude Code — C:\Users\Admin/.claude/skills.
+exit=0

@@ -1,0 +1,20 @@
+{
+  "name": "kahraba",
+  "version": "1.0.0",
+  "description": "Check a Lebanese private-generator bill against the Energy Ministry tariff",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "esbuild": "^0.28.2"
+  },
+  "dependencies": {
+    "@aws-amplifygen3/backend-client-js": "^1.0.0"
+  }
+}

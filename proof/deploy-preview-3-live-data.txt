@@ -1,0 +1,21 @@
+2026-12-22T08:59:32Z
+$ bash deploy.sh (preview)
+ℹ pass 10
+ℹ fail 0
+Deploying to App "kahraba"
+-> Uploading files
+OK Files uploaded in 0.8s
+
+DeploymentID ehda2a0nws created in Environment preview!
+  Visit:    https://preview-5jnc--kahraba.amplify.app
+  Monitor:  https://eu-west-1.console.aws.amazon.com/amplifygen3/apps/kahraba/deployments/preview/ehda2a0nws
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 23s (0 applied, 1 skipped)
+  OK Built in 0.6s
+  OK Deployed in 1.3s
+  OK Deployment succeeded! (27s)
+OK Backend READY on branch source-upload: no new migrations, 1 already applied; /health answers 200 after 1s
+OK https://preview-5jnc--kahraba.amplify.app answers 200 after 1s
+The change reaches all visitors in about 5 to 10 seconds.
+exit=0

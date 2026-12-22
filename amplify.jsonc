@@ -1,0 +1,20 @@
+{
+  "name": "kahraba",
+  "env": {
+    "production": {},
+    "preview": {}
+  },
+  "deploy": {
+    "install": "true",
+    "build": "true",
+    "output_directory": "public"
+  },
+  "backend": {
+    "auth": {
+      "appName": "kahraba",
+      "emailAndPassword": {
+        "enabled": true
+      }
+    }
+  }
+}

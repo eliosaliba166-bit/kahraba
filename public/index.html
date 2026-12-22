@@ -1,0 +1,386 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kahraba: check the paper before you pay the man</title>
+<meta name="description" content="Type what is on your private-generator bill. Kahraba prints what it should say under the Energy Ministry tariff, with the source of every number.">
+<meta property="og:title" content="Kahraba: check the paper before you pay the man">
+<meta property="og:description" content="Fixed charge by amps plus kWh times the monthly ministry price. Every number has its source.">
+<style>
+:root{
+  --room:#e9e2d3;--ink:#1d1a14;--soft:#6b6455;--paper:#fffdf7;--thermal:#f6f4ee;--line:#cfc6b2;
+  --stamp:#b3261e;--ok:#1f6b3d;--amber:#b86e00;--bulb:#ffb81c;--shadow:rgba(60,45,20,.18);
+}
+html[data-night="1"]{--room:#12100c;--ink:#efe8d8;--soft:#a79f8c;--paper:#26221a;--thermal:#f3efe4;--line:#3b3528;--shadow:rgba(0,0,0,.6)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--room);color:var(--ink);font:17px/1.55 "Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Noto Naskh Arabic","Traditional Arabic",serif;transition:background .5s}
+main{max-width:560px;margin:0 auto;padding:18px 16px 56px}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.brand{font-weight:700;letter-spacing:.02em}
+.btns{display:flex;gap:8px}
+.chip{border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 12px;border-radius:8px;font:inherit;font-size:.9rem;cursor:pointer}
+.chip:focus-visible,.go:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--bulb);outline-offset:2px}
+h1{font-size:clamp(1.9rem,7.5vw,2.6rem);line-height:1.1;margin:26px 0 10px;font-weight:700;text-wrap:balance}
+.lede{color:var(--soft);margin:0 0 6px}
+.fact{margin:14px 0 4px;font-size:.98rem}
+.fact b{font-variant-numeric:tabular-nums}
+svg.line{width:100%;height:auto;display:block;margin:6px 0 2px}
+.cap{font-size:.82rem;color:var(--soft)}
+
+/* the slip the generator man hands you */
+.slip{margin:26px 0 8px;padding:18px 16px 16px;background:var(--paper);border:1px solid var(--line);border-radius:4px;
+  box-shadow:0 2px 0 var(--shadow)}
+.slip h2{margin:0 0 6px;font-size:1rem;font-weight:700}
+.slip label{display:block;font-size:.88rem;color:var(--soft);margin-top:10px}
+.slip input,.slip select{width:100%;font:inherit;font-size:1.05rem;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);padding:6px 2px;border-radius:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.go{margin-top:16px;width:100%;border:2px solid var(--ink);background:var(--ink);color:var(--paper);font:inherit;font-weight:700;padding:12px;border-radius:6px;cursor:pointer}
+html[data-night="1"] .go{background:var(--bulb);color:#1d1a14;border-color:var(--bulb)}
+
+/* printer + thermal receipt */
+.printer{height:14px;margin:26px auto 0;max-width:420px;background:#2b2a27;border-radius:7px 7px 0 0;position:relative}
+.printer::after{content:"";position:absolute;left:8%;right:8%;bottom:0;height:5px;background:#0d0d0c;border-radius:3px}
+.receipt{max-width:380px;margin:0 auto;background:var(--thermal);color:#1d1a14;font:15px/1.7 ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace;
+  padding:18px 18px 34px;position:relative;box-shadow:0 8px 18px var(--shadow);
+  clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),97.5% 100%,95% calc(100% - 10px),92.5% 100%,90% calc(100% - 10px),87.5% 100%,85% calc(100% - 10px),82.5% 100%,80% calc(100% - 10px),77.5% 100%,75% calc(100% - 10px),72.5% 100%,70% calc(100% - 10px),67.5% 100%,65% calc(100% - 10px),62.5% 100%,60% calc(100% - 10px),57.5% 100%,55% calc(100% - 10px),52.5% 100%,50% calc(100% - 10px),47.5% 100%,45% calc(100% - 10px),42.5% 100%,40% calc(100% - 10px),37.5% 100%,35% calc(100% - 10px),32.5% 100%,30% calc(100% - 10px),27.5% 100%,25% calc(100% - 10px),22.5% 100%,20% calc(100% - 10px),17.5% 100%,15% calc(100% - 10px),12.5% 100%,10% calc(100% - 10px),7.5% 100%,5% calc(100% - 10px),2.5% 100%,0 calc(100% - 10px))}
+.rl{display:flex;gap:8px;align-items:baseline;opacity:0;transform:translateY(-6px);animation:feed .28s forwards}
+.rl i{flex:1;border-bottom:2px dotted #8d8570;transform:translateY(-4px);min-width:10px}
+.rl span:last-child{font-variant-numeric:tabular-nums;white-space:nowrap}
+.rl.big{font-weight:700;font-size:1.05rem}
+.rl.center{justify-content:center;text-align:center}
+.rl.rule{border-top:2px dashed #8d8570;margin:6px 0;height:0}
+.rl.note{font-size:.82rem;line-height:1.4;color:#5b5444;display:block}
+.neg{color:var(--stamp)}.pos{color:var(--ok)}
+@keyframes feed{to{opacity:1;transform:none}}
+.stamp{display:block;width:max-content;margin:14px auto 0;transform:rotate(-12deg) scale(1.6);opacity:0;border:4px solid currentColor;padding:2px 12px;font:700 1.55rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.06em;mix-blend-mode:multiply;border-radius:6px;animation:thud .35s cubic-bezier(.2,1.2,.4,1) forwards}
+html[data-night="1"] .stamp{mix-blend-mode:normal}
+.stamp.over{color:var(--stamp)}.stamp.ok{color:var(--ok)}.stamp.maybe{color:var(--amber)}
+@keyframes thud{to{opacity:.92;transform:rotate(-12deg) scale(1)}}
+
+.after{max-width:380px;margin:18px auto 0}
+.after .row{display:flex;gap:8px;flex-wrap:wrap}
+.after .chip{flex:1}
+.sheet{margin-top:20px;border:1px solid var(--line);background:var(--paper);padding:14px;border-radius:4px}
+.sheet pre{white-space:pre-wrap;margin:8px 0 0;font:.9rem/1.5 ui-monospace,Consolas,monospace;color:var(--ink)}
+.err{border-inline-start:5px solid var(--stamp);padding:8px 12px;margin:18px 0;background:var(--paper)}
+details{margin-top:28px}summary{cursor:pointer;font-weight:700}
+table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}
+th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+td.num{font-variant-numeric:tabular-nums;text-align:end}
+a{color:inherit;text-decoration-thickness:1px}
+.foot{margin-top:30px;font-size:.84rem;color:var(--soft)}
+.flicker{animation:fl .7s steps(1) 1}
+@keyframes fl{0%{filter:brightness(.5)}15%{filter:brightness(1)}30%{filter:brightness(.4)}45%{filter:brightness(1)}60%{filter:brightness(.7)}100%{filter:none}}
+.nb{margin:26px 0 0;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:4px}
+.nb h2{margin:0 0 6px;font-size:1.05rem}.nb p{margin:.3rem 0;color:var(--soft);font-size:.9rem}
+.nb input{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:transparent;border:0;border-bottom:2px solid var(--ink);padding:6px 2px;margin:6px 0 10px;border-radius:0}
+.nb .row{display:flex;gap:8px;flex-wrap:wrap}.nb .row .chip{flex:1}
+.nb ul{list-style:none;margin:10px 0 0;padding:0}.nb li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
+.nb .neg{color:var(--stamp)}.nb .pos{color:var(--ok)}.msg{font-size:.88rem;margin:6px 0;color:var(--soft)}
+@media (prefers-reduced-motion:reduce){.rl,.stamp{animation:none;opacity:1;transform:none}.stamp{transform:rotate(-12deg)}.flicker{animation:none}body{transition:none}}
+@media print{body{background:#fff}.bar,.slip,.printer,.after .row,details,.foot,.fact,svg.line,.cap,h1,.lede{display:none}.receipt{box-shadow:none}.sheet{border:0}}
+</style>
+</head>
+<body>
+<main>
+  <div class="bar">
+    <span class="brand" id="brand">Kahraba</span>
+    <div class="btns">
+      <button class="chip" id="night" type="button" aria-pressed="false"></button>
+      <button class="chip" id="lang" type="button"></button>
+    </div>
+  </div>
+
+  <h1 id="h1"></h1>
+  <p class="lede" id="lede"></p>
+  <p class="fact" id="fact"></p>
+  <div id="chart"></div>
+  <p class="cap" id="chartcap"></p>
+
+  <form class="slip" id="f" novalidate>
+    <h2 id="slipTitle"></h2>
+    <label for="month" id="lMonth"></label><select id="month"></select>
+    <div class="two">
+      <div><label for="zone" id="lZone"></label><select id="zone"></select></div>
+      <div><label for="amps" id="lAmps"></label><input id="amps" type="number" inputmode="numeric" min="5" step="5" value="10"></div>
+    </div>
+    <div class="two">
+      <div><label for="kwh" id="lKwh"></label><input id="kwh" type="number" inputmode="numeric" min="0" step="1" value="100"></div>
+      <div><label for="charged" id="lCharged"></label><input id="charged" type="number" inputmode="numeric" min="0" step="1" placeholder="4000000"></div>
+    </div>
+    <button class="go" id="go" type="submit"></button>
+  </form>
+
+  <div id="out" aria-live="polite"></div>
+  <section class="nb" id="notebook" aria-live="polite"></section>
+
+  <details id="ledger">
+    <summary id="ledgerTitle"></summary>
+    <table><thead><tr><th id="thM"></th><th id="thC"></th><th id="thV"></th><th id="thS"></th></tr></thead><tbody id="ledgerBody"></tbody></table>
+  </details>
+  <p class="cap" id="feed"></p>
+  <p class="foot" id="foot"></p>
+</main>
+
+<script type="module">
+import { check } from './engine.mjs';
+let pack = await (await fetch('./tariffs.json')).json();
+let feed = { live: false, rows: pack.months.length };
+let cfg = null;
+// Prefer the Amplify Gen 3 database (public Data API); fall back to the bundled file if it is unreachable or paused.
+try {
+  cfg = await (await fetch('./backend.json', { cache: 'no-store' })).json();
+  const r = await fetch(cfg.url + '/rest/tariff_months?select=*&pack=eq.' + encodeURIComponent(pack.pack) + '&order=month', { headers: { apikey: cfg.key } });
+  if (r.ok) {
+    const rows = await r.json();
+    if (Array.isArray(rows) && rows.length) {
+      pack = { ...pack, months: rows.map((x) => ({ month: x.month, city: x.city, village: x.village, dieselCan20L: x.diesel_can_20l, status: x.status, source: x.source, fetched: x.fetched })) };
+      feed = { live: true, rows: rows.length };
+    }
+  }
+} catch { /* offline copy */ }
+const $ = (id) => document.getElementById(id);
+
+const T = {
+  en: {
+    dir: 'ltr', tag: 'en', brand: 'Kahraba', langBtn: 'العربية', nightOn: 'Blackout', nightOff: 'Lights on',
+    h1: 'Check the paper before you pay the man.',
+    lede: 'Every month the generator owner hands you a bill. The Energy Ministry publishes the price he is allowed to charge. This puts the two side by side.',
+    fact: (a, b, pct) => `In ministry notices, the price went from <b>${a.price}</b> LL per kWh in ${a.m} to <b>${b.price}</b> in ${b.m}, <b>${pct}%</b> more.`,
+    chartcap: 'Price per kWh in cities, from each monthly notice. Filled dot: read from the ministry file. Hollow dot: press copy of the notice, not yet matched to the ministry page.',
+    slip: 'What does your paper say?', month: 'Month of the bill', zone: 'Where you live', city: 'City, crowded area, below 700 m', village: 'Village, scattered area, above 700 m',
+    amps: 'Your amps (5, 10, 15 ...)', kwh: 'kWh on your meter', charged: 'What he asked you to pay (LL)', go: 'Print what it should say',
+    r_title: 'KAHRABA CHECK', r_month: 'Month', r_area: 'Area', r_city: 'city', r_village: 'village', r_fixed: (a) => `Fixed charge, ${a} A`, r_energy: (k, p) => `${k} kWh x ${p}`,
+    r_lawful: 'BILL AT TARIFF', r_paid: 'YOU WERE ASKED', r_diff: 'DIFFERENCE', r_effective: 'You pay per kWh, all in', r_allowed: 'Tariff allows, all in',
+    r_src: 'Source', ll: 'LL', stampOver: 'OVER', stampOk: 'CHECKS OUT', stampMaybe: 'UNCONFIRMED', stampUnder: 'UNDER',
+    noteOver: (d, pct) => `You were asked for ${d} LL more than the tariff, ${pct}% over.`, noteMaybe: (d, pct) => `If the press copy is right, you were asked for ${d} LL more, ${pct}% over.`,
+    noteOk: 'Your paper matches the tariff.', noteUnder: 'You were asked for less than the tariff.',
+    notePress: 'This month price is a press copy of the ministry notice. We have not matched it to the ministry page yet, so this is an estimate and not a claim of overcharge.',
+    noteNoPaid: 'Add what he asked you to pay to see the difference.',
+    banned: 'Not allowed on top (ministry notice): VAT unless he is registered, maintenance or any other fee, an extra fee for solar users.',
+    saveCard: 'Save as picture', print: 'Print the complaint', copy: 'Copy complaint',
+    sheetTitle: 'Complaint to send', err: 'Cannot print this one: ',
+    ledgerTitle: 'Every price this page uses, with its source', thM: 'Month', thC: 'City LL/kWh', thV: 'Village LL/kWh', thS: 'Source', official: 'ministry file', press: 'press copy', pending: 'not recorded',
+    nbTitle: 'Your notebook', nbIntro: 'Keep each month check, private to you. Saved in the Amplify database; row-level security means no one else can read your rows.', email: 'Email', password: 'Password (8+ characters)', signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', signedAs: (e) => `Signed in as ${e}`, saveCheck: 'Save this check', saved: 'Saved to your notebook.', nbEmpty: 'Nothing saved yet. Run a check and press Save this check.', del: 'Delete', authErr: 'Could not sign in: ', nbOver: 'over', nbUnder: 'under', nbOk: 'matches', nbAsked: 'asked',
+    feedLive: (n) => `Prices read live from the Amplify database (${n} rows, public read-only).`, feedOff: (n) => `Prices from the copy bundled with this page (${n} rows); the live database was not reachable.`, foot: 'Prices come from the Lebanese Energy and Water Ministry monthly notices. Nothing you type leaves your browser. This page is not legal advice; it shows the arithmetic and where each number came from.',
+    sheet: (r) => `To: Consumer Protection, Ministry of Economy and Trade\nSubject: Private generator bill above the Energy Ministry tariff\n\nMonth ${r.month}, ${r.zone}, capacity ${r.amps} A, meter ${r.kwh} kWh.\nTariff: ${r.pricePerKwh.toLocaleString('en')} LL per kWh plus fixed ${r.fixed.toLocaleString('en')} LL.\nBill at tariff: ${r.lawful.toLocaleString('en')} LL\nAmount requested: ${r.charged.toLocaleString('en')} LL\nDifference: ${r.difference.toLocaleString('en')} LL\nSource of the tariff: ${r.source}\n\nPlease verify this charge with the operator.\nName / address / phone:`
+  },
+  ar: {
+    dir: 'rtl', tag: 'ar-LB', brand: 'كهرباء', langBtn: 'English', nightOn: 'قطع الكهرباء', nightOff: 'ضو',
+    h1: 'دقّق الورقة قبل ما تدفع.',
+    lede: 'كل شهر صاحب المولّد بيعطيك فاتورة. وزارة الطاقة بتنشر السعر المسموح. هون منحط الاثنين جنب بعض.',
+    fact: (a, b, pct) => `بحسب بيانات الوزارة، السعر راح من <b>${a.price}</b> ل.ل. للكيلوواط ساعة بـ${a.m} إلى <b>${b.price}</b> بـ${b.m}، يعني <b>${pct}%</b> زيادة.`,
+    chartcap: 'سعر الكيلوواط ساعة في المدن، من كل بيان شهري. النقطة المعبّأة: مقروءة من ملف الوزارة. النقطة الفارغة: نسخة صحفية من البيان لم تُطابَق بعد مع صفحة الوزارة.',
+    slip: 'شو مكتوب بورقتك؟', month: 'شهر الفاتورة', zone: 'وين ساكن', city: 'مدينة، منطقة مكتظة، أقل من 700 م', village: 'قرية، منطقة متباعدة، أكثر من 700 م',
+    amps: 'الأمبيرات (5، 10، 15 ...)', kwh: 'كيلوواط ساعة على العداد', charged: 'شو طلب منك تدفع (ل.ل.)', go: 'اطبع شو لازم تكون',
+    r_title: 'فحص كهرباء', r_month: 'الشهر', r_area: 'المنطقة', r_city: 'مدينة', r_village: 'قرية', r_fixed: (a) => `الشطر الثابت، ${a} أمبير`, r_energy: (k, p) => `${k} ك.و.س × ${p}`,
+    r_lawful: 'الفاتورة وفق التسعيرة', r_paid: 'المطلوب منك', r_diff: 'الفرق', r_effective: 'بتدفع للكيلوواط ساعة، شامل', r_allowed: 'التسعيرة بتسمح، شامل',
+    r_src: 'المصدر', ll: 'ل.ل.', stampOver: 'زيادة', stampOk: 'مضبوطة', stampMaybe: 'غير مؤكد', stampUnder: 'أقل',
+    noteOver: (d, pct) => `طلبوا منك ${d} ل.ل. أكثر من التسعيرة، يعني ${pct}% زيادة.`, noteMaybe: (d, pct) => `إذا كانت النسخة الصحفية صحيحة، طلبوا منك ${d} ل.ل. أكثر، يعني ${pct}% زيادة.`,
+    noteOk: 'ورقتك مطابقة للتسعيرة.', noteUnder: 'طلبوا منك أقل من التسعيرة.',
+    notePress: 'سعر هالشهر من نسخة صحفية لبيان الوزارة ولم نطابقه بعد مع صفحة الوزارة، فهو تقدير وليس ادعاء مخالفة.',
+    noteNoPaid: 'اكتب المبلغ المطلوب منك لنعرض الفرق.',
+    banned: 'ممنوع إضافته (بيان الوزارة): ضريبة القيمة المضافة لغير المسجّل، رسوم صيانة أو غيرها، رسم إضافي لمستخدمي الطاقة الشمسية.',
+    saveCard: 'احفظها كصورة', print: 'اطبع الشكوى', copy: 'انسخ الشكوى',
+    sheetTitle: 'الشكوى للإرسال', err: 'ما قدرنا نطبعها: ',
+    ledgerTitle: 'كل الأسعار المستعملة هون مع مصدرها', thM: 'الشهر', thC: 'مدينة ل.ل./ك.و.س', thV: 'قرية ل.ل./ك.و.س', thS: 'المصدر', official: 'ملف الوزارة', press: 'نسخة صحفية', pending: 'غير مسجّل',
+    nbTitle: 'دفترك', nbIntro: 'احفظ فحص كل شهر، خاص فيك. محفوظ في قاعدة بيانات Amplify؛ وبفضل أمان الصفوف ما حدا غيرك بيقدر يقرأ صفوفك.', email: 'البريد الإلكتروني', password: 'كلمة السر (8 أحرف على الأقل)', signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', signedAs: (e) => `مسجّل باسم ${e}`, saveCheck: 'احفظ هالفحص', saved: 'انحفظ بدفترك.', nbEmpty: 'ما في شي محفوظ. اعمل فحص واضغط احفظ هالفحص.', del: 'احذف', authErr: 'تعذر الدخول: ', nbOver: 'زيادة', nbUnder: 'أقل', nbOk: 'مطابقة', nbAsked: 'المطلوب',
+    feedLive: (n) => `الأسعار مقروءة مباشرة من قاعدة بيانات Amplify (${n} صفاً، قراءة فقط للعموم).`, feedOff: (n) => `الأسعار من النسخة المرفقة بالصفحة (${n} صفاً)؛ تعذر الوصول إلى قاعدة البيانات.`, foot: 'الأسعار من بيانات وزارة الطاقة والمياه الشهرية. ما تكتبه ما بيطلع من متصفحك. هذه الصفحة ليست استشارة قانونية؛ بتعرض الحساب ومصدر كل رقم.',
+    sheet: (r) => `إلى: مديرية حماية المستهلك، وزارة الاقتصاد والتجارة\nالموضوع: فاتورة مولّد خاص تتجاوز تسعيرة وزارة الطاقة\n\nالشهر ${r.month}، المنطقة ${r.zone === 'city' ? 'مدينة' : 'قرية'}، القدرة ${r.amps} أمبير، العداد ${r.kwh} ك.و.س.\nالتسعيرة: ${r.pricePerKwh.toLocaleString('ar-LB-u-nu-latn')} ل.ل. للكيلوواط ساعة + شطر ثابت ${r.fixed.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nالفاتورة وفق التسعيرة: ${r.lawful.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nالمبلغ المطلوب: ${r.charged.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nالفرق: ${r.difference.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nمصدر التسعيرة: ${r.source}\n\nيرجى التحقق من هذا المبلغ مع صاحب المولّد.\nالاسم / العنوان / الهاتف:`
+  }
+};
+
+let L = 'en';
+let last = null;
+const t = () => T[L];
+const nf = () => new Intl.NumberFormat(t().tag + '-u-nu-latn');
+const fmt = (n) => nf().format(n);
+const monthName = (m) => new Intl.DateTimeFormat(t().tag + '-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(m + '-01T00:00:00Z'));
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function chartAndFact() {
+  const rows = pack.months.filter((m) => Number.isInteger(m.city));
+  const first = rows[0], lastRow = rows[rows.length - 1];
+  const hi = rows.reduce((a, b) => (b.city > a.city ? b : a));
+  const pct = Math.round(((lastRow.city - first.city) / first.city) * 100);
+  // use the January 2026 official row as the start of the 2026 story
+  const start = rows.find((r) => r.month === '2026-01') || first;
+  const pct2 = Math.round(((lastRow.city - start.city) / start.city) * 100);
+  $('fact').innerHTML = t().fact({ price: fmt(start.city), m: monthName(start.month) }, { price: fmt(lastRow.city), m: monthName(lastRow.month) }, pct2);
+  void pct; void hi;
+  const W = 320, H = 120, padL = 8, padR = 8, padT = 22, padB = 26;
+  const idx = (m) => { const [y, mo] = m.split('-').map(Number); return y * 12 + mo; };
+  const x0 = idx(rows[0].month), x1 = idx(rows[rows.length - 1].month);
+  const lo = Math.min(...rows.map((r) => r.city)) * 0.9, up = Math.max(...rows.map((r) => r.city)) * 1.04;
+  const X = (m) => padL + ((idx(m) - x0) / (x1 - x0)) * (W - padL - padR);
+  const Y = (v) => padT + (1 - (v - lo) / (up - lo)) * (H - padT - padB);
+  const pts = rows.map((r) => [X(r.month), Y(r.city), r]);
+  const path = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
+  const dots = pts.map(([x, y, r]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="4" fill="${r.status === 'official' ? 'var(--ink)' : 'var(--room)'}" stroke="var(--ink)" stroke-width="2"><title>${esc(monthName(r.month))}: ${fmt(r.city)} (${r.status === 'official' ? t().official : t().press})</title></circle>`).join('');
+  const label = (p, anchor) => `<text x="${p[0].toFixed(1)}" y="${(p[1] - 9).toFixed(1)}" font-size="11" text-anchor="${anchor}" fill="var(--ink)" font-family="ui-monospace,Consolas,monospace">${fmt(p[2].city)}</text>`;
+  const pk = pts.reduce((a, b) => (b[2].city > a[2].city ? b : a));
+  $('chart').innerHTML = `<svg class="line" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(t().chartcap)}"><path d="${path}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>${dots}${label(pts[0], 'start')}${label(pk, pk === pts[0] ? 'start' : 'middle')}${Math.abs(pts[pts.length - 1][0] - pk[0]) > 34 ? label(pts[pts.length - 1], 'end') : ''}<text x="${padL}" y="${H - 6}" font-size="10" fill="var(--soft)">${esc(monthName(rows[0].month))}</text><text x="${W - padR}" y="${H - 6}" font-size="10" text-anchor="end" fill="var(--soft)">${esc(monthName(rows[rows.length - 1].month))}</text></svg>`;
+  $('chartcap').textContent = t().chartcap;
+}
+
+function labels() {
+  const x = t();
+  document.documentElement.lang = x.tag.split('-')[0]; document.documentElement.dir = x.dir;
+  $('brand').textContent = x.brand; $('lang').textContent = x.langBtn;
+  const night = document.documentElement.dataset.night === '1';
+  $('night').textContent = night ? x.nightOff : x.nightOn;
+  $('h1').textContent = x.h1; $('lede').textContent = x.lede; $('slipTitle').textContent = x.slip;
+  $('lMonth').textContent = x.month; $('lZone').textContent = x.zone; $('lAmps').textContent = x.amps; $('lKwh').textContent = x.kwh; $('lCharged').textContent = x.charged; $('go').textContent = x.go;
+  $('ledgerTitle').textContent = x.ledgerTitle; $('thM').textContent = x.thM; $('thC').textContent = x.thC; $('thV').textContent = x.thV; $('thS').textContent = x.thS; $('foot').textContent = x.foot; $('feed').textContent = feed.live ? x.feedLive(feed.rows) : x.feedOff(feed.rows);
+  const zv = $('zone').value || 'city'; $('zone').innerHTML = `<option value="city">${x.city}</option><option value="village">${x.village}</option>`; $('zone').value = zv;
+  const mv = $('month').value || '2026-01';
+  $('month').innerHTML = pack.months.map((m) => `<option value="${m.month}">${esc(monthName(m.month))}${m.status === 'official' ? '' : ' *'}</option>`).join(''); $('month').value = mv;
+  $('ledgerBody').innerHTML = pack.months.map((m) => {
+    const src = m.source.startsWith('http') ? `<a href="${esc(m.source)}" rel="noopener">${m.status === 'official' ? x.official : x.press}</a>` : esc(m.source);
+    return `<tr><td>${esc(monthName(m.month))}</td><td class="num">${Number.isInteger(m.city) ? fmt(m.city) : x.pending}</td><td class="num">${Number.isInteger(m.village) ? fmt(m.village) : x.pending}</td><td>${src}</td></tr>`;
+  }).join('');
+  chartAndFact();
+}
+
+function line(label, value, cls = '', extra = '') { return { html: `<div class="rl ${cls}"><span>${label}</span><i></i><span class="${extra}">${value}</span></div>` }; }
+function plain(html, cls = '') { return { html: `<div class="rl ${cls}">${html}</div>` }; }
+
+function render(e) {
+  if (e) e.preventDefault();
+  const x = t(); const v = (id) => $(id).value.trim();
+  const input = { month: v('month'), zone: v('zone'), amps: Number(v('amps')), kwh: Number(v('kwh')) };
+  if (v('charged') !== '') input.charged = Number(v('charged'));
+  const r = check(pack, input); const out = $('out');
+  last = r;
+  if (!r.ok) { out.innerHTML = `<div class="err">${esc(x.err + r.error)}</div>`; return; }
+  const allIn = Math.round(r.lawful / Math.max(r.kwh, 1));
+  const rows = [
+    plain(`<span>${x.r_title}</span>`, 'big center'),
+    plain(`<span>${esc(monthName(r.month))}, ${r.zone === 'city' ? x.r_city : x.r_village}</span>`, 'center'),
+    plain('', 'rule'),
+    line(x.r_fixed(r.amps), fmt(r.fixed)),
+    line(x.r_energy(fmt(r.kwh), fmt(r.pricePerKwh)), fmt(r.energy)),
+    plain('', 'rule'),
+    line(x.r_lawful, fmt(r.lawful), 'big')
+  ];
+  let stamp = null;
+  if (r.charged !== undefined) {
+    rows.push(line(x.r_paid, fmt(r.charged)));
+    const sign = r.difference > 0 ? '+' : '';
+    rows.push(line(x.r_diff, sign + fmt(r.difference), 'big', r.difference > 0 ? 'neg' : 'pos'));
+    if (r.kwh > 0) { rows.push(line(x.r_allowed, fmt(allIn))); rows.push(line(x.r_effective, fmt(r.effectivePricePerKwh))); }
+    const pct = r.lawful ? Math.round((Math.abs(r.difference) / r.lawful) * 1000) / 10 : 0;
+    if (r.verdict === 'over') { rows.push(plain(esc((r.canClaimOvercharge ? x.noteOver : x.noteMaybe)(fmt(r.difference), pct)), 'note')); stamp = r.canClaimOvercharge ? ['over', x.stampOver] : ['maybe', x.stampMaybe]; }
+    else if (r.verdict === 'exact') { rows.push(plain(esc(x.noteOk), 'note')); stamp = ['ok', x.stampOk]; }
+    else { rows.push(plain(esc(x.noteUnder), 'note')); stamp = ['ok', x.stampUnder]; }
+  } else { rows.push(plain(esc(x.noteNoPaid), 'note')); }
+  if (!r.canClaimOvercharge) rows.push(plain(esc(x.notePress), 'note'));
+  rows.push(plain('', 'rule'));
+  rows.push(plain(`${x.r_src}: ${r.source.startsWith('http') ? esc(r.source.replace(/^https?:\/\//, '')) : esc(r.source)}`, 'note'));
+  rows.push(plain(esc(x.banned), 'note'));
+
+  out.innerHTML = `<div class="printer" aria-hidden="true"></div><div class="receipt" id="receipt"></div><div class="after" id="after"></div>`;
+  const rc = $('receipt'); let i = 0;
+  const step = () => {
+    if (i < rows.length) { rc.insertAdjacentHTML('beforeend', rows[i].html.replace('class="rl ', `style="animation-delay:0s" class="rl `)); i++; reduce ? step() : setTimeout(step, 110); }
+    else {
+      if (stamp) rc.insertAdjacentHTML('beforeend', `<div class="stamp ${stamp[0]}">${stamp[1]}</div>`);
+      after(r, stamp);
+    }
+  };
+  step();
+}
+
+function after(r, stamp) {
+  const x = t(); const a = $('after');
+  let h = `<div class="row"><button class="chip" id="save" type="button">${x.saveCard}</button>${session && r.charged !== undefined ? `<button class="chip" id="savechk" type="button">${x.saveCheck}</button>` : ''}</div>`;
+  if (r.verdict === 'over' && r.canClaimOvercharge) {
+    h += `<div class="sheet"><b>${x.sheetTitle}</b><pre id="sheet">${esc(x.sheet(r))}</pre><div class="row" style="margin-top:10px"><button class="chip" id="copy" type="button">${x.copy}</button><button class="chip" id="prt" type="button">${x.print}</button></div></div>`;
+  }
+  a.innerHTML = h;
+  $('save').onclick = () => saveCard(r, stamp);
+  const sv = $('savechk'); if (sv) sv.onclick = async () => { sv.disabled = true; const { error } = await backend.from('saved_checks').insert({ pack: pack.pack, month: r.month, zone: r.zone, amps: r.amps, kwh: r.kwh, charged: r.charged }); sv.textContent = error ? x.authErr + error.message : x.saved; await loadNotebook(); };
+  const c = $('copy'); if (c) c.onclick = () => navigator.clipboard && navigator.clipboard.writeText($('sheet').textContent);
+  const p = $('prt'); if (p) p.onclick = () => window.print();
+}
+
+// picture of the result with no personal data: month, tariff price, percent over
+function saveCard(r, stamp) {
+  const x = t(); const W = 1080, H = 1350; const c = document.createElement('canvas'); c.width = W; c.height = H; const g = c.getContext('2d');
+  const night = document.documentElement.dataset.night === '1';
+  g.fillStyle = night ? '#12100c' : '#e9e2d3'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#f6f4ee'; g.fillRect(140, 120, 800, 1080);
+  g.fillStyle = '#1d1a14'; g.textAlign = 'center'; g.direction = x.dir;
+  g.font = 'bold 54px ui-monospace,Consolas,monospace'; g.fillText(x.r_title, W / 2, 220);
+  g.font = '40px ui-monospace,Consolas,monospace'; g.fillText(monthName(r.month), W / 2, 290);
+  g.font = 'bold 88px ui-monospace,Consolas,monospace'; g.fillText(fmt(r.pricePerKwh) + ' ' + x.ll, W / 2, 470);
+  g.font = '36px ui-monospace,Consolas,monospace'; g.fillText(L === 'ar' ? 'سعر الكيلوواط ساعة المسموح' : 'allowed price per kWh', W / 2, 530);
+  if (r.charged !== undefined && r.lawful) {
+    const pct = Math.round((r.difference / r.lawful) * 1000) / 10;
+    g.fillStyle = r.difference > 0 ? '#b3261e' : '#1f6b3d'; g.font = 'bold 150px ui-monospace,Consolas,monospace';
+    g.fillText((pct > 0 ? '+' : '') + pct + '%', W / 2, 780);
+    g.font = '40px ui-monospace,Consolas,monospace'; g.fillStyle = '#1d1a14'; g.fillText(r.difference > 0 ? (L === 'ar' ? 'فوق التسعيرة' : 'over the tariff') : (L === 'ar' ? 'ضمن التسعيرة' : 'within the tariff'), W / 2, 850);
+  }
+  if (stamp) { g.save(); g.translate(720, 1000); g.rotate(-0.21); g.strokeStyle = stamp[0] === 'over' ? '#b3261e' : stamp[0] === 'maybe' ? '#b86e00' : '#1f6b3d'; g.fillStyle = g.strokeStyle; g.lineWidth = 10; g.font = 'bold 90px ui-monospace,Consolas,monospace'; const w = g.measureText(stamp[1]).width + 60; g.strokeRect(-w / 2, -80, w, 120); g.fillText(stamp[1], 0, 10); g.restore(); }
+  g.fillStyle = '#6b6455'; g.font = '30px ui-monospace,Consolas,monospace'; g.fillText(r.source.replace(/^https?:\/\//, '').slice(0, 52), W / 2, 1130);
+  c.toBlob((b) => { const u = URL.createObjectURL(b); const a = document.createElement('a'); a.href = u; a.download = 'kahraba-' + r.month + '.png'; a.click(); setTimeout(() => URL.revokeObjectURL(u), 4000); });
+}
+
+
+// Sign-in and the private notebook (Amplify Gen 3: Better Auth + saved_checks with row-level security).
+let backend = null, session = null, notebookRows = [], authMsg = '';
+async function startBackend() {
+  if (!cfg) return;
+  try { const { createClient } = await import('./vendor/backend-client.js'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); } catch { backend = null; }
+}
+async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
+async function loadNotebook() {
+  notebookRows = [];
+  if (backend && session) { const { data } = await backend.from('saved_checks').select('*').order('created_at', { ascending: false }).limit(12); notebookRows = data || []; }
+  renderNotebook();
+}
+function renderNotebook() {
+  const el = $('notebook'); const x = t();
+  if (!backend) { el.hidden = true; return; }
+  el.hidden = false;
+  if (!session) {
+    el.innerHTML = `<h2>${x.nbTitle}</h2><p>${x.nbIntro}</p><form id="authf"><input id="em" type="email" autocomplete="email" placeholder="${x.email}" aria-label="${x.email}" required><input id="pw" type="password" autocomplete="current-password" minlength="8" placeholder="${x.password}" aria-label="${x.password}" required><div class="row"><button class="chip" type="submit" id="gosignin">${x.signIn}</button><button class="chip" type="button" id="gosignup">${x.signUp}</button></div></form><div class="msg" id="authmsg">${esc(authMsg)}</div>`;
+    $('authf').onsubmit = (e) => { e.preventDefault(); auth('in'); };
+    $('gosignup').onclick = () => auth('up');
+    return;
+  }
+  const email = session.user && session.user.email ? session.user.email : '';
+  const items = notebookRows.map((row) => {
+    const c = check(pack, { month: row.month, zone: row.zone, amps: row.amps, kwh: row.kwh, charged: row.charged == null ? undefined : row.charged });
+    const verdict = c.ok && c.charged !== undefined ? (c.verdict === 'over' ? `<span class="neg">+${fmt(c.difference)} ${x.ll}</span>` : c.verdict === 'under' ? `<span class="pos">${fmt(c.difference)} ${x.ll}</span>` : `<span class="pos">${x.nbOk}</span>`) : '';
+    return `<li><span>${esc(monthName(row.month))}, ${row.amps} A, ${fmt(row.kwh)} kWh ${verdict}</span><button class="chip" data-del="${row.id}" type="button">${x.del}</button></li>`;
+  }).join('');
+  el.innerHTML = `<h2>${x.nbTitle}</h2><p>${esc(x.signedAs(email))}</p><ul>${items || '<li>' + x.nbEmpty + '</li>'}</ul><div class="row" style="margin-top:10px"><button class="chip" type="button" id="gosignout">${x.signOut}</button></div>`;
+  el.querySelectorAll('[data-del]').forEach((b) => { b.onclick = async () => { await backend.from('saved_checks').delete().eq('id', Number(b.dataset.del)); await loadNotebook(); }; });
+  $('gosignout').onclick = async () => { await backend.auth.signOut(); session = null; notebookRows = []; renderNotebook(); if (last) render(); };
+}
+async function auth(kind) {
+  const x = t(); const email = $('em').value.trim(), password = $('pw').value;
+  authMsg = '';
+  const res = kind === 'up' ? await backend.auth.signUp.email({ email, password, name: email.split('@')[0] }) : await backend.auth.signIn.email({ email, password });
+  if (res && res.error) { authMsg = x.authErr + (res.error.message || res.error.code || ''); renderNotebook(); return; }
+  await refreshSession(); await loadNotebook(); if (last) render();
+}
+
+$('lang').onclick = () => { L = L === 'en' ? 'ar' : 'en'; labels(); renderNotebook(); if (last) render(); };
+$('night').onclick = () => {
+  const on = document.documentElement.dataset.night !== '1';
+  document.documentElement.dataset.night = on ? '1' : '0';
+  $('night').setAttribute('aria-pressed', String(on));
+  if (!reduce) { document.body.classList.remove('flicker'); void document.body.offsetWidth; document.body.classList.add('flicker'); }
+  labels(); if (last) render();
+};
+$('f').addEventListener('submit', render);
+labels();
+await startBackend();
+</script>
+</body>
+</html>

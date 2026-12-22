@@ -1,0 +1,61 @@
+// Proves the migration's row-level security in a real Postgres (PGlite, Apache-2.0), with the platform's roles and auth.uid() stubbed.
+// Run: copy this file to a scratch folder, `npm install @electric-sql/pglite`, set KAHRABA_DIR to aws/kahraba, `node rls.test.mjs`.
+import { PGlite } from '@electric-sql/pglite';
+import { readFileSync, readdirSync } from 'node:fs';
+import assert from 'node:assert/strict';
+
+const root = process.env.KAHRABA_DIR || 'C:/Users/Admin/Desktop/MoneyMaker/next-competition/aws/kahraba';
+const file = readdirSync(root + '/migrations').filter((f) => f.endsWith('.sql')).sort().pop();
+const sql = readFileSync(root + '/migrations/' + file, 'utf8');
+const pack = JSON.parse(readFileSync(root + '/public/tariffs.json', 'utf8'));
+const A = 'user-a', B = 'user-b';
+
+const db = new PGlite();
+await db.exec(`
+  create role anon nologin; create role authenticated nologin;
+  create schema auth;
+  create table auth."user" (id text primary key);
+  insert into auth."user" values ('${A}'), ('${B}');
+  create function auth.uid() returns text language sql stable as $$ select nullif(current_setting('test.uid', true), '') $$;
+  grant usage on schema public, auth to anon, authenticated;
+  grant execute on function auth.uid() to anon, authenticated;
+  grant select on auth."user" to authenticated;
+`);
+await db.exec(sql);
+await db.exec('grant usage on all sequences in schema public to authenticated');
+
+let passed = 0;
+const ok = (name) => { passed++; console.log('ok', name); };
+const as = async (role, uid, fn) => {
+  await db.exec(`set role ${role}`);
+  await db.query("select set_config('test.uid', $1, false)", [uid ?? '']);
+  try { return await fn(); } finally { await db.exec('reset role'); }
+};
+const denied = async (fn) => { try { await fn(); return false; } catch (e) { return /permission denied|row-level security|violates/.test(String(e.message)); } };
+const count = async (role, uid, table) => (await as(role, uid, () => db.query(`select count(*)::int c from ${table}`))).rows[0].c;
+
+assert.equal(await count('anon', '', 'tariff_months'), pack.months.length); ok('anon reads the whole seeded ledger');
+assert.equal(await count('authenticated', A, 'tariff_months'), pack.months.length); ok('signed-in user reads the ledger');
+const official = (await db.query("select count(*)::int c from tariff_months where status='official' and source like 'https://energyandwater.gov.lb/%'")).rows[0].c;
+assert.equal(official, pack.months.filter((m) => m.status === 'official').length); ok('every official row points at the ministry site');
+assert.ok(await as('authenticated', A, () => denied(() => db.query("insert into tariff_months values ('x','2026-12',1,1,null,'press','s','2026-12-22')")))); ok('signed-in user cannot write the ledger');
+assert.ok(await as('anon', '', () => denied(() => db.query('update tariff_months set city=1')))); ok('anon cannot change the ledger');
+assert.ok(await as('anon', '', () => denied(() => db.query('select * from saved_checks')))); ok('anon has no grant on private bills');
+assert.ok(await as('authenticated', A, () => denied(() => db.query("insert into tariff_months values ('x','2026-12',1,1,null,'official','https://example.com','2026-12-22')")))); ok('official row with a non-ministry source is refused');
+
+await as('authenticated', A, () => db.query("insert into saved_checks(pack,month,zone,amps,kwh,charged) values ($1,'2026-01','city',10,100,4000000)", [pack.pack]));
+assert.equal(await count('authenticated', A, 'saved_checks'), 1); ok('A sees own row (user_id defaults to auth.uid())');
+assert.equal(await count('authenticated', B, 'saved_checks'), 0); ok('B does not see As row');
+assert.equal(await count('authenticated', '', 'saved_checks'), 0); ok('signed-in with no uid sees nothing');
+assert.ok(await as('authenticated', B, () => denied(() => db.query("insert into saved_checks(user_id,pack,month,zone,amps,kwh) values ($1,$2,'2026-01','city',5,1)", [A, pack.pack])))); ok('B cannot insert a row as A');
+let u = await as('authenticated', B, () => db.query('update saved_checks set kwh=0')); assert.equal(u.affectedRows, 0); ok('B update touches 0 rows');
+let d = await as('authenticated', B, () => db.query('delete from saved_checks')); assert.equal(d.affectedRows, 0); ok('B delete touches 0 rows');
+assert.ok(await as('authenticated', A, () => denied(() => db.query('update saved_checks set user_id=$1', [B])))); ok('A cannot hand a row to B');
+assert.ok(await as('authenticated', A, () => denied(() => db.query("insert into saved_checks(pack,month,zone,amps,kwh) values ($1,'2026-01','city',7,1)", [pack.pack])))); ok('capacity check rejects 7 A');
+assert.ok(await as('authenticated', A, () => denied(() => db.query("insert into saved_checks(pack,month,zone,amps,kwh) values ($1,'2030-01','city',5,1)", [pack.pack])))); ok('unknown month rejected by foreign key');
+d = await as('authenticated', A, () => db.query('delete from saved_checks')); assert.equal(d.affectedRows, 1); ok('A can delete own row');
+await db.exec("delete from auth.\"user\" where id='user-a'");
+await as('authenticated', B, () => db.query("insert into saved_checks(pack,month,zone,amps,kwh) values ($1,'2026-01','city',5,1)", [pack.pack]));
+await db.exec("delete from auth.\"user\" where id='user-b'");
+assert.equal((await db.query('select count(*)::int c from saved_checks')).rows[0].c, 0); ok('deleting a user deletes their saved checks');
+console.log('RLS assertions passed:', passed);

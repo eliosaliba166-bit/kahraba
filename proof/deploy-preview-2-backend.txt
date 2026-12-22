@@ -1,0 +1,27 @@
+2026-12-22T08:56:40Z
+$ aws amplifygen3 deploy --prebuilt public (preview, backend + migration)
+Deploying to App "kahraba"
+-> App "kahraba" has no backend; creating it from amplify.jsonc...
+-> Uploading files
+OK Files uploaded in 0.8s
+
+DeploymentID ynimx44af5 created in Environment preview!
+  Visit:    https://preview-5jnc--kahraba.amplify.app
+  Monitor:  https://eu-west-1.console.aws.amazon.com/amplifygen3/apps/kahraba/deployments/preview/ynimx44af5
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 22s (1 applied)
+  OK Built in 0.5s
+  OK Deployed in 1.4s
+  OK Deployment succeeded! (26s)
+OK Backend READY on branch source-upload: 1 migration applied (20261222085542_tariff_months_and_saved_checks); /health answers 200 after 1s
+OK https://preview-5jnc--kahraba.amplify.app answers 200 after 2s
+
+Warning: no file in C:/Users/Admin/Desktop/MoneyMaker/next-competition/aws/kahraba/public contains this deployment's backend URL (source-upload-7251e7--kahraba.backend.amplify.app), so a page built from it cannot reach the backend. A --prebuilt upload keeps what the local build inlined, and that build did not have AMPLIFY_BACKEND_URL and AMPLIFY_BACKEND_PUBLISHABLE_KEY set to this environment's values. If only server code calls the backend, it reads them when it runs: ignore this. Otherwise set both to what these print, build again and deploy again:
+  AMPLIFY_BACKEND_URL:  aws amplifygen3 backend info --app kahraba --env preview --query BackendUrl --output text
+  AMPLIFY_BACKEND_PUBLISHABLE_KEY:  aws amplifygen3 backend info --app kahraba --env preview --query PublishableKey --output text
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one. Set AWS_AMPLIFY_LINT_PULL=1 to let a deploy pull it, or set AWS_AMPLIFY_PSQL_BIN to a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env preview
+The change reaches all visitors in about 5 to 10 seconds.
+exit=0
