@@ -1,0 +1,4 @@
+const L=h=>{const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*c[0]+0.7152*c[1]+0.0722*c[2]};
+const cr=(a,b)=>{const x=L(a),y=L(b);return ((Math.max(x,y)+0.05)/(Math.min(x,y)+0.05)).toFixed(2)};
+const pairs=[['ink on room (light)','#1d1a14','#e9e2d3'],['soft on room (light)','#6b6455','#e9e2d3'],['soft on paper (light)','#6b6455','#fffdf7'],['stamp red on thermal','#b3261e','#f6f4ee'],['ok green on thermal','#1f6b3d','#f6f4ee'],['amber on thermal','#b86e00','#f6f4ee'],['note on thermal','#5b4f44','#f6f4ee'],['ink on room (night)','#efe8d8','#12100c'],['soft on room (night)','#a79f8c','#12100c'],['soft on paper (night)','#a79f8c','#26221a'],['go button night','#1d1a14','#ffb81c'],['go button light','#fffdf7','#1d1a14']];
+for(const [n,a,b] of pairs)console.log(n.padEnd(26),cr(a,b));

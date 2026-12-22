@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kahraba: check the paper before you pay the man</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231d1a14%27/%3E%3Cpath d=%27M18 3 8 18h7l-2 11 11-16h-7z%27 fill=%27%23ffb81c%27/%3E%3C/svg%3E">
 <meta name="description" content="Type what is on your private-generator bill. Kahraba prints what it should say under the Energy Ministry tariff, with the source of every number.">
 <meta property="og:title" content="Kahraba: check the paper before you pay the man">
 <meta property="og:description" content="Fixed charge by amps plus kWh times the monthly ministry price. Every number has its source.">
@@ -111,9 +112,10 @@ a{color:inherit;text-decoration-thickness:1px}
       <div><label for="charged" id="lCharged"></label><input id="charged" type="number" inputmode="numeric" min="0" step="1" placeholder="4000000"></div>
     </div>
     <label for="po" id="lPo"></label><input id="po" type="number" inputmode="numeric" min="1" step="1" placeholder="">
-    <button class="go" id="go" type="submit"></button>
+    <button class="go" id="go" type="submit" disabled></button>
   </form>
 
+  <script>document.getElementById("f").addEventListener("submit",function(e){e.preventDefault()})</script>
   <div id="out" aria-live="polite"></div>
   <section class="nb" id="notebook" aria-live="polite"></section>
 
@@ -126,8 +128,8 @@ a{color:inherit;text-decoration-thickness:1px}
 </main>
 
 <script type="module">
-import { check } from './engine.mjs';
-let pack = await (await fetch('./tariffs.json')).json();
+import { check } from './engine.mjs?v=1797934338';
+let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
 // Prefer the Amplify Gen 3 database (public Data API); fall back to the bundled file if it is unreachable or paused.
@@ -337,7 +339,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797934338'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {
@@ -383,6 +385,7 @@ $('night').onclick = () => {
 };
 $('f').addEventListener('submit', render);
 labels();
+$('go').disabled = false;
 await startBackend();
 </script>
 </body>

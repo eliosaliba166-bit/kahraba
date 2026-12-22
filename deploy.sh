@@ -10,4 +10,7 @@ URL=$("$AWS" amplifygen3 backend info --app kahraba --env "$ENV" --query Backend
 KEY=$("$AWS" amplifygen3 backend info --app kahraba --env "$ENV" --query PublishableKey --output text)
 printf '{"url":"%s","key":"%s"}\n' "$URL" "$KEY" > public/backend.json
 node --test engine.test.mjs | grep -E "^ℹ (pass|fail)"
+# cache-bust the module links so visitors never run a stale engine against new data
+V=$(date +%s)
+sed -i "s/engine.mjs?v=[0-9]*/engine.mjs?v=$V/; s/backend-client.js?v=[0-9]*/backend-client.js?v=$V/" public/index.html
 "$AWS" amplifygen3 deploy --prebuilt public -e "$ENV"

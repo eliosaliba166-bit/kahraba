@@ -1,0 +1,10 @@
+Accessibility check, live production https://kahraba.amplify.app, 2026-12-22 (after a sample check so the receipt, stamp, complaint letter and notebook are on screen)
+Tool: axe-core 4.10.2 (cdnjs), run in the browser: axe.run(document, violations + incomplete)
+- English (LTR): 0 violations. Needs manual review: color-contrast (axe could not decide on the stamp/receipt layers).
+- Arabic (RTL, dir=rtl): 0 violations. Needs manual review: color-contrast.
+Manual WCAG 2.1 contrast ratios computed from the CSS colours (script: node contrast.cjs):
+  ink on page 13.46 | soft text on page 4.55 | soft on paper 5.77 | red stamp on receipt 5.94 | green 5.91 | receipt note text 7.21
+  night mode: ink 15.57 | soft 7.22 | soft on paper 6.02 | button 10.02 | light-mode button 17.06
+  amber UNCONFIRMED stamp on receipt 3.62 (large bold text, 24 px: passes the 3:1 large-text rule, fails 4.5:1 for normal text; the stamp is large text)
+Not run: Lighthouse, screen-reader walkthrough.
+Bug found and fixed by this pass: pressing the button before the page script finished loading did a plain browser form submit and reloaded the page (the button is now disabled until ready, and an early handler blocks the native submit).
