@@ -58,4 +58,23 @@ await db.exec("delete from auth.\"user\" where id='user-a'");
 await as('authenticated', B, () => db.query("insert into saved_checks(pack,month,zone,amps,kwh) values ($1,'2026-01','city',5,1)", [pack.pack]));
 await db.exec("delete from auth.\"user\" where id='user-b'");
 assert.equal((await db.query('select count(*)::int c from saved_checks')).rows[0].c, 0); ok('deleting a user deletes their saved checks');
+
+
+// community counts: k-anonymity (k = 5), official months only, no identifiers
+const users = ['c1', 'c2', 'c3', 'c4', 'c5'];
+for (const u of users) await db.query('insert into auth."user" values ($1)', [u]);
+const addCheck = (u, month, charged) => as('authenticated', u, () => db.query("insert into saved_checks(pack,month,zone,amps,kwh,charged) values ($1,$2,'city',10,100,$3)", [pack.pack, month, charged]));
+const counts = (role, uid) => as(role, uid, () => db.query('select * from community_counts($1)', [pack.pack]));
+for (const u of users.slice(0, 4)) await addCheck(u, '2026-01', 4000000);
+assert.equal((await counts('anon', '')).rows.length, 0); ok('4 reporters: the community month is hidden (k = 5)');
+await addCheck('c5', '2026-01', 3520500);
+const cc = (await counts('anon', '')).rows;
+assert.equal(cc.length, 1); assert.equal(cc[0].reporters, 5); assert.equal(cc[0].checks, 5); assert.equal(cc[0].over_count, 4);
+assert.equal(Number(cc[0].pooled_over_pct), 13.6); ok('5 reporters: month appears with counts 5/5/4 and pooled 13.6% over');
+assert.deepEqual(Object.keys(cc[0]).sort(), ['checks', 'month', 'over_count', 'pooled_over_pct', 'reporters']); ok('the function returns no user id and no single-bill amounts');
+for (const u of users) await addCheck(u, '2026-11', 9000000);
+assert.ok(!(await counts('authenticated', 'c1')).rows.some((r) => r.month === '2026-11')); ok('a press month is never counted, even with 5 reporters');
+assert.ok(await as('anon', '', () => denied(() => db.query('select * from saved_checks')))); ok('anon still cannot read saved_checks directly');
+assert.equal((await counts('authenticated', 'c1')).rows.length, 1); ok('signed-in users see the same public counts');
+
 console.log('RLS assertions passed:', passed);

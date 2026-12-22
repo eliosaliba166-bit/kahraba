@@ -1,0 +1,24 @@
+2026-12-22T11:06:47Z
+$ PROD=1 bash deploy.sh: community counts
+ℹ pass 14
+ℹ fail 0
+Deploying to App "kahraba"
+-> Uploading files
+OK Files uploaded in 1.1s
+
+DeploymentID 9vn1o6c3j2 created in Environment production!
+  Visit:    https://kahraba.amplify.app
+  Monitor:  https://eu-west-1.console.aws.amazon.com/amplifygen3/apps/kahraba/deployments/production/9vn1o6c3j2
+  -> Queued...
+  -> In progress...
+  OK Migrations applied in 8.0s (1 applied, 2 skipped)
+  OK Built in 0.5s
+  OK Deployed in 1.6s
+  OK Deployment succeeded! (12s)
+OK Backend READY on branch production: 1 migration applied (20261222110413_community_counts_with_k_anonymity), 2 already applied; /health answers 200 after 1s
+OK https://kahraba.amplify.app answers 200 after 3s
+Warning: Security lint NOT run: row level security on the migrated tables was not checked.
+  Why: The lint runs psql in the local backend image, and this machine has no verified one. Set AWS_AMPLIFY_LINT_PULL=1 to let a deploy pull it, or set AWS_AMPLIFY_PSQL_BIN to a psql 16+ on this machine.
+  Run it: aws amplifygen3 db lint --env production
+The change reaches all visitors in about 5 to 10 seconds.
+exit=0
