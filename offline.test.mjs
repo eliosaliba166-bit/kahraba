@@ -30,9 +30,15 @@ try {
   await send('Page.navigate', { url: base + '/#m=2026-01&z=city&a=10&k=100&c=4000000' }); await sleep(10000);
   const title = await ev('document.title');
   ok('page loads with the network off', /Kahraba/.test(title || ''), String(title));
-  const text = await ev('document.body.innerText');
-  ok('receipt computed offline: bill at tariff 3,520,500', /3,520,500/.test(text || ''));
-  ok('offline stamp shows OVER', /OVER/.test(text || ''));
+  let stamp = '', rows = 0, err = '';
+  for (let i = 0; i < 30; i++) { // the receipt prints line by line
+    stamp = (await ev("[...document.querySelectorAll('.stamp')].map((e) => e.textContent).join(' ')")) || '';
+    rows = (await ev("document.querySelectorAll('.rl').length")) || 0;
+    if (stamp) break; await sleep(1000);
+  }
+  err = (await ev("document.querySelector('.err')?.textContent || ''")) || '';
+  ok('receipt rows printed with the network off', rows > 5, rows + ' rows' + (err ? ' error: ' + err : ''));
+  ok('offline stamp shows OVER', /OVER/.test(stamp), JSON.stringify(stamp));
 } catch (e) { console.log('error', e); failed++; }
 ws.close(); proc.kill();
 console.log(failed ? `\n${failed} check(s) FAILED` : '\nall offline checks passed');

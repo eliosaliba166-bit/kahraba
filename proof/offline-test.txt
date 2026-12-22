@@ -1,6 +1,6 @@
 ok   service worker active
 ok   page loads with the network off  Kahraba: check the paper before you pay the man
-ok   receipt computed offline: bill at tariff 3,520,500
-FAIL offline stamp shows OVER
+ok   receipt rows printed with the network off  16 rows
+ok   offline stamp shows OVER  "OVER"
 
-1 check(s) FAILED
+all offline checks passed
