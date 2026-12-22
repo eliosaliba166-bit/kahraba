@@ -22,13 +22,14 @@ Check by hand: January 2026, 10 A, city, 100 kWh -> 685,000 + 100 x 28,355 = 3,5
 ## How it uses Amplify Gen 3
 - Hosting with a preview and a production environment, each with its own Postgres backend.
 - `tariff_months`: public, read-only ledger with a source URL per row (public Data API). The page reads prices from it and falls back to the bundled `public/tariffs.json` if the backend is unreachable or paused.
+- `community_counts(pack)`: a Postgres function (security definer, schema-qualified, fixed search_path) that returns, per official month, only counts: how many different signed-in people saved a check, how many checks, how many were over the tariff, and a pooled percentage. A month is returned only when 5 or more different people reported it (k-anonymity); no user id and no single bill is ever returned. Press-copy months are never counted. Until 5 people report a month, the page shows an honest empty state.
 - `saved_checks`: private notebook. Email sign-in (Better Auth) and row-level security: a signed-in person reads and changes only their own rows. Migration: `migrations/*_tariff_months_and_saved_checks.sql`.
 - Agent Toolkit: the `aws-amplify` skill was installed with `aws agent-toolkit add-skill --skill-name aws-amplify` and used to build this (proof: `proof/agent-toolkit-add-skill.txt`).
 
 ## Proof you can open
 - `proof/`: real command output for the skill install and each deploy, and a live two-account privacy check.
-- Engine tests: `node --test engine.test.mjs` (10 tests: hand-computed bills, rejected inputs, press months cannot claim an overcharge, every ledger row has a source).
-- Database rules: `db/rls.test.mjs` runs the actual migration in a real Postgres (PGlite) and checks 18 rules, including that user B cannot read, change or take over user A's rows.
+- Engine tests: `node --test engine.test.mjs` (14 tests: hand-computed bills, rejected inputs, press months cannot claim an overcharge, notice price used and labelled, every ledger row has a source).
+- Database rules: `db/rls.test.mjs` runs the actual migration in a real Postgres (PGlite) and checks 24 rules: user B cannot read, change or take over user A's rows; the ledger cannot be written; official rows must point at the ministry; and the community function hides a month until 5 different people reported it, never counts press months and never returns an identifier.
 - Not run: the Amplify `db lint` security check (needs Docker or psql, which the author's laptop does not have).
 
 ## Run it

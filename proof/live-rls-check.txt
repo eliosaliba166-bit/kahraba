@@ -7,4 +7,4 @@ Live check on https://preview-5jnc--kahraba.amplify.app (Amplify Gen 3 preview b
 - A still has the row afterwards      -> 1 row
 Public ledger read without sign-in: 9 rows (proof/deploy-preview-3-live-data.txt). Anon read of saved_checks: refused 42501. Anon insert into tariff_months: refused 42501.
 UI flow (same site): sign up -> "Signed in as ..." -> Save this check -> list shows "January 2026, 10 A, 100 kWh +479,500 LL" -> Delete -> "Nothing saved yet".
-Note: the throwaway test users remain in the preview database (no delete-user command used); they hold no data.
+Cleanup: the five throwaway test users were deleted afterwards with `aws amplifygen3 backend user delete` (preview and production now list no sign-in users).
