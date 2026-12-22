@@ -52,7 +52,7 @@ html[data-night="1"] .go{background:var(--bulb);color:#1d1a14;border-color:var(-
 .rl.big{font-weight:700;font-size:1.05rem}
 .rl.center{justify-content:center;text-align:center}
 .rl.rule{border-top:2px dashed #8d8570;margin:6px 0;height:0}
-.rl.note{font-size:.82rem;line-height:1.4;color:#5b5444;display:block}
+.rl.note{font-size:.82rem;line-height:1.4;color:#5b5444;display:block;overflow-wrap:anywhere}
 .neg{color:var(--stamp)}.pos{color:var(--ok)}
 @keyframes feed{to{opacity:1;transform:none}}
 .stamp{display:block;width:max-content;margin:14px auto 0;transform:rotate(-12deg) scale(1.6);opacity:0;border:4px solid currentColor;padding:2px 12px;font:700 1.55rem/1.2 ui-monospace,Consolas,monospace;letter-spacing:.06em;mix-blend-mode:multiply;border-radius:6px;animation:thud .35s cubic-bezier(.2,1.2,.4,1) forwards}
@@ -64,7 +64,7 @@ html[data-night="1"] .stamp{mix-blend-mode:normal}
 .after .row{display:flex;gap:8px;flex-wrap:wrap}
 .after .chip{flex:1}
 .sheet{margin-top:20px;border:1px solid var(--line);background:var(--paper);padding:14px;border-radius:4px}
-.sheet pre{white-space:pre-wrap;margin:8px 0 0;font:.9rem/1.5 ui-monospace,Consolas,monospace;color:var(--ink)}
+.sheet pre{overflow-wrap:anywhere;white-space:pre-wrap;margin:8px 0 0;font:.9rem/1.5 ui-monospace,Consolas,monospace;color:var(--ink)}
 .err{border-inline-start:5px solid var(--stamp);padding:8px 12px;margin:18px 0;background:var(--paper)}
 details{margin-top:28px}summary{cursor:pointer;font-weight:700}
 table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}
@@ -80,6 +80,11 @@ a{color:inherit;text-decoration-thickness:1px}
 .nb .row{display:flex;gap:8px;flex-wrap:wrap}.nb .row .chip{flex:1}
 .nb ul{list-style:none;margin:10px 0 0;padding:0}.nb li{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);font-size:.92rem}
 .nb .neg{color:var(--stamp)}.nb .pos{color:var(--ok)}.msg{font-size:.88rem;margin:6px 0;color:var(--soft)}
+/* video mode (#v=out|sheet|f|ledger|notebook|community): show one section only, used to capture clean screens for the demo video */
+body.vm main>*{display:none}
+body.vm.v-f main>#f,body.vm.v-out main>#out,body.vm.v-notebook main>#notebook,body.vm.v-community main>#community,body.vm.v-ledger main>#ledger,body.vm.v-sheet main>#out{display:block}
+body.vm.v-sheet #out .printer,body.vm.v-sheet #out .receipt,body.vm.v-sheet #out .after .row{display:none}
+body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hidden]{display:block}
 @media (prefers-reduced-motion:reduce){.rl,.stamp{animation:none;opacity:1;transform:none}.stamp{transform:rotate(-12deg)}.flicker{animation:none}body{transition:none}}
 @media print{body{background:#fff}.bar,.slip,.printer,.after .row,details,.foot,.fact,svg.line,.cap,h1,.lede{display:none}.receipt{box-shadow:none}.sheet{border:0}}
 </style>
@@ -129,7 +134,7 @@ a{color:inherit;text-decoration-thickness:1px}
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797938617';
+import { check } from './engine.mjs?v=1797939540';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -166,7 +171,7 @@ const T = {
     banned: 'Not allowed on top (ministry notice): VAT unless he is registered, maintenance or any other fee, an extra fee for solar users.',
     saveCard: 'Save as picture', print: 'Print the complaint', copy: 'Copy complaint',
     sheetTitle: 'Complaint to send', err: 'Cannot print this one: ',
-    ledgerTitle: 'Every price this page uses, with its source', thM: 'Month', thC: 'City LL/kWh', thV: 'Village LL/kWh', thS: 'Source', official: 'ministry file', press: 'press copy', pending: 'not recorded',
+    ledgerTitle: 'Every price this page uses, with its source', thM: 'Month', thC: 'City LL/kWh', thV: 'Village LL/kWh', thS: 'Source', official: 'ministry file', officialPage: 'ministry page', press: 'press copy', pending: 'not recorded',
     linkBtn: 'Copy link to this check', linkCopied: 'Link copied.', waBtn: 'Send on WhatsApp', waOver: (r, f) => `Kahraba check, ${r.monthLabel}: the bill under the Energy Ministry tariff is ${f(r.lawful)} LL; I was asked ${f(r.charged)} LL (${r.difference > 0 ? '+' : ''}${f(r.difference)} LL). Tariff source: ${r.source}
 Check yours: https://kahraba.amplify.app`, waAsk: (r) => `Hello, can you show me the Energy Ministry generator tariff notice for ${r.monthLabel}? What price per kWh is printed on it? Thank you.`, noticePrice: 'Optional: price per kWh printed on the ministry notice you hold (LL)', noteNotice: 'Price taken from the ministry notice you hold, as you typed it. We have not checked that notice; keep a copy or a photo of it.', comTitle: 'What others reported', comNone: 'No month is shown yet. A month appears here only when 5 or more different signed-in people have saved a check for it, and no single bill is ever shown.', comRow: (m, r, n, o, p) => `${m}: ${r} people saved ${n} checks, ${o} of them over the tariff` + (p ? ` (pooled ${p}% over)` : ''), comNote: 'Counts come from checks typed by signed-in users on months read from a ministry page. They are not verified.',
     nbTitle: 'Your notebook', nbIntro: 'Keep each month check, private to you. Saved in the Amplify database; row-level security means no one else can read your rows.', email: 'Email', password: 'Password (8+ characters)', signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', signedAs: (e) => `Signed in as ${e}`, saveCheck: 'Save this check', saved: 'Saved to your notebook.', nbEmpty: 'Nothing saved yet. Run a check and press Save this check.', del: 'Delete', authErr: 'Could not sign in: ', nbOver: 'over', nbUnder: 'under', nbOk: 'matches', nbAsked: 'asked',
@@ -191,7 +196,7 @@ Check yours: https://kahraba.amplify.app`, waAsk: (r) => `Hello, can you show me
     banned: 'ممنوع إضافته (بيان الوزارة): ضريبة القيمة المضافة لغير المسجّل، رسوم صيانة أو غيرها، رسم إضافي لمستخدمي الطاقة الشمسية.',
     saveCard: 'احفظها كصورة', print: 'اطبع الشكوى', copy: 'انسخ الشكوى',
     sheetTitle: 'الشكوى للإرسال', err: 'ما قدرنا نطبعها: ',
-    ledgerTitle: 'كل الأسعار المستعملة هون مع مصدرها', thM: 'الشهر', thC: 'مدينة ل.ل./ك.و.س', thV: 'قرية ل.ل./ك.و.س', thS: 'المصدر', official: 'ملف الوزارة', press: 'نسخة صحفية', pending: 'غير مسجّل',
+    ledgerTitle: 'كل الأسعار المستعملة هون مع مصدرها', thM: 'الشهر', thC: 'مدينة ل.ل./ك.و.س', thV: 'قرية ل.ل./ك.و.س', thS: 'المصدر', official: 'ملف الوزارة', officialPage: 'صفحة الوزارة', press: 'نسخة صحفية', pending: 'غير مسجّل',
     linkBtn: 'انسخ رابط هالفحص', linkCopied: 'اننسخ الرابط.', waBtn: 'ارسل عبر واتساب', waOver: (r, f) => `فحص كهرباء، ${r.monthLabel}: الفاتورة وفق تسعيرة وزارة الطاقة هي ${f(r.lawful)} ل.ل.؛ وطُلب مني ${f(r.charged)} ل.ل. (${r.difference > 0 ? '+' : ''}${f(r.difference)} ل.ل.). مصدر التسعيرة: ${r.source}
 افحص فاتورتك: https://kahraba.amplify.app`, waAsk: (r) => `مرحبا، ممكن تريني بيان وزارة الطاقة لتسعيرة المولدات لشهر ${r.monthLabel}؟ شو السعر المكتوب عليه للكيلوواط ساعة؟ شكرا.`, noticePrice: 'اختياري: سعر الكيلوواط ساعة المكتوب على بيان الوزارة الذي بحوزتك (ل.ل.)', noteNotice: 'السعر مأخوذ من بيان الوزارة الذي بحوزتك كما كتبته. لم نتحقق من البيان؛ احتفظ بنسخة أو صورة عنه.', comTitle: 'شو بلّغ الآخرون', comNone: 'ما في شهر معروض بعد. بيظهر الشهر هون فقط لما 5 أشخاص مختلفين أو أكثر يكونوا حفظوا فحصاً عنه، وما بتنعرض أي فاتورة لوحدها.', comRow: (m, r, n, o, p) => `${m}: ${r} أشخاص حفظوا ${n} فحوصات، منها ${o} فوق التسعيرة` + (p ? ` (المجموع ${p}% زيادة)` : ''), comNote: 'الأرقام من فحوصات كتبها مستخدمون مسجّلون على أشهر مقروءة من صفحة الوزارة. لم يتم التحقق منها.',
     nbTitle: 'دفترك', nbIntro: 'احفظ فحص كل شهر، خاص فيك. محفوظ في قاعدة بيانات Amplify؛ وبفضل أمان الصفوف ما حدا غيرك بيقدر يقرأ صفوفك.', email: 'البريد الإلكتروني', password: 'كلمة السر (8 أحرف على الأقل)', signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', signedAs: (e) => `مسجّل باسم ${e}`, saveCheck: 'احفظ هالفحص', saved: 'انحفظ بدفترك.', nbEmpty: 'ما في شي محفوظ. اعمل فحص واضغط احفظ هالفحص.', del: 'احذف', authErr: 'تعذر الدخول: ', nbOver: 'زيادة', nbUnder: 'أقل', nbOk: 'مطابقة', nbAsked: 'المطلوب',
@@ -205,6 +210,7 @@ let last = null;
 const hashParams = new URLSearchParams(location.hash.slice(1));
 if (hashParams.get('l') === 'ar') L = 'ar';
 if (hashParams.get('n') === '1') document.documentElement.dataset.night = '1';
+if (hashParams.get('v')) { document.body.classList.add('vm', 'v-' + hashParams.get('v')); }
 const t = () => T[L];
 const nf = () => new Intl.NumberFormat(t().tag + '-u-nu-latn');
 const fmt = (n) => nf().format(n);
@@ -250,7 +256,7 @@ function labels() {
   const mv = $('month').value || '2026-01';
   $('month').innerHTML = pack.months.map((m) => `<option value="${m.month}">${esc(monthName(m.month))}${m.status === 'official' ? '' : ' *'}</option>`).join(''); $('month').value = mv;
   $('ledgerBody').innerHTML = pack.months.map((m) => {
-    const src = m.source.startsWith('http') ? `<a href="${esc(m.source)}" rel="noopener">${m.status === 'official' ? x.official : x.press}</a>` : esc(m.source);
+    const src = m.source.startsWith('http') ? `<a href="${esc(m.source)}" rel="noopener">${m.status === 'official' ? (m.source.includes('/ar/details/') ? x.officialPage : x.official) : x.press}</a>` : esc(m.source);
     return `<tr><td>${esc(monthName(m.month))}</td><td class="num">${Number.isInteger(m.city) ? fmt(m.city) : x.pending}</td><td class="num">${Number.isInteger(m.village) ? fmt(m.village) : x.pending}</td><td>${src}</td></tr>`;
   }).join('');
   chartAndFact();
@@ -357,7 +363,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797938617'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797939540'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {
@@ -420,11 +426,14 @@ $('night').onclick = () => {
 $('f').addEventListener('submit', render);
 labels();
 $('go').disabled = false;
+if (hashParams.get('v') === 'ledger') $('ledger').open = true;
 if (hashParams.get('m')) {
   const set = (id, v) => { if (v !== null && v !== '') $(id).value = v; };
   set('month', hashParams.get('m')); set('zone', hashParams.get('z')); set('amps', hashParams.get('a')); set('kwh', hashParams.get('k')); set('charged', hashParams.get('c')); set('po', hashParams.get('p'));
-  render();
+  if (hashParams.get('r') !== '0') render();
 }
+// optional: scroll a section into view (used to capture screens for the demo video)
+if (hashParams.get('s')) setTimeout(() => { const el = $(hashParams.get('s')) || document.querySelector('#' + hashParams.get('s')); if (el) el.scrollIntoView({ block: 'start' }); }, 150);
 await startBackend();
 </script>
 </body>
