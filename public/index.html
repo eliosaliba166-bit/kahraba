@@ -4,8 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kahraba: check the paper before you pay the man</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%231d1a14%27/%3E%3Cpath d=%27M18 3 8 18h7l-2 11 11-16h-7z%27 fill=%27%23ffb81c%27/%3E%3C/svg%3E">
+<link rel="icon" href="/favicon.png" type="image/png">
 <meta name="description" content="Type what is on your private-generator bill. Kahraba prints what it should say under the Energy Ministry tariff, with the source of every number.">
+<meta property="og:image" content="https://kahraba.amplify.app/og-cover.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://kahraba.amplify.app/">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Kahraba","url":"https://kahraba.amplify.app/","description":"Checks a Lebanese private-generator bill against the Energy Ministry tariff, with the source of every number.","applicationCategory":"UtilitiesApplication","inLanguage":["en","ar"],"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"codeRepository":"https://github.com/eliosaliba166-bit/kahraba","license":"https://opensource.org/licenses/MIT"}</script>
 <meta property="og:title" content="Kahraba: check the paper before you pay the man">
 <meta property="og:description" content="Fixed charge by amps plus kWh times the monthly ministry price. Every number has its source.">
 <style>
@@ -71,7 +76,7 @@ table{width:100%;border-collapse:collapse;font-size:.88rem;margin-top:8px}
 th,td{padding:6px 4px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
 td.num{font-variant-numeric:tabular-nums;text-align:end}
 a{color:inherit;text-decoration-thickness:1px}
-.foot{margin-top:30px;font-size:.84rem;color:var(--soft)}
+.about{margin-top:30px;border-top:1px solid var(--line);padding-top:6px;font-size:.92rem;color:var(--soft)}.about h2{font-size:1rem;color:var(--ink);margin:14px 0 6px}.about p{margin:.5rem 0}.foot{margin-top:30px;font-size:.84rem;color:var(--soft)}
 .flicker{animation:fl .7s steps(1) 1}
 @keyframes fl{0%{filter:brightness(.5)}15%{filter:brightness(1)}30%{filter:brightness(.4)}45%{filter:brightness(1)}60%{filter:brightness(.7)}100%{filter:none}}
 .nb{margin:26px 0 0;padding:16px;background:var(--paper);border:1px solid var(--line);border-radius:4px}
@@ -99,9 +104,9 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
     </div>
   </div>
 
-  <h1 id="h1"></h1>
-  <p class="lede" id="lede"></p>
-  <p class="fact" id="fact"></p>
+  <h1 id="h1">Check the paper before you pay the man.</h1>
+  <p class="lede" id="lede">Every month the generator owner hands you a bill. The Energy Ministry publishes the price he is allowed to charge. This puts the two side by side.</p>
+  <p class="fact" id="fact">In ministry files and pages, the price went from 28,355 LL per kWh in January 2026 to 52,622 in October 2026.</p>
   <div id="chart"></div>
   <p class="cap" id="chartcap"></p>
 
@@ -130,11 +135,18 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
     <table><thead><tr><th id="thM"></th><th id="thC"></th><th id="thV"></th><th id="thS"></th></tr></thead><tbody id="ledgerBody"></tbody></table>
   </details>
   <p class="cap" id="feed"></p>
+  <section class="about" id="about" lang="en" dir="ltr">
+    <h2>About this checker</h2>
+    <p>Kahraba checks a Lebanese private-generator bill against the Ministry of Energy and Water tariff. The rule: <b>bill = fixed charge by amps + kWh on your meter x the month's price per kWh</b>. The fixed charge is 385,000 LL for 5 A, 685,000 LL for 10 A, plus 300,000 LL for each extra 5 A.</p>
+    <p>Worked example: January 2026, 10 A, city, 100 kWh: 685,000 + 100 x 28,355 = <b>3,520,500 LL</b>. If you were asked 4,000,000 LL, that is 479,500 LL (13.6%) over the tariff.</p>
+    <p>Sources: official months are read from the ministry's own files and pages, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2025-12-31.doc" rel="noopener">December 2025</a>, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc" rel="noopener">January 2026</a>, <a href="https://www.energyandwater.gov.lb/ar/details/101205/sep-2026" rel="noopener">September 2026</a> and <a href="https://www.energyandwater.gov.lb/ar/details/101222/oct-2026" rel="noopener">October 2026</a>. Other months are press copies of ministry notices: they get an UNCONFIRMED stamp and never produce a complaint.</p>
+    <p>Built on AWS Amplify Gen 3 (hosting, Postgres, sign-in, row-level security) with the Agent Toolkit Amplify skill. Code (MIT): <a href="https://github.com/eliosaliba166-bit/kahraba" rel="noopener">github.com/eliosaliba166-bit/kahraba</a>. Proof of tests, deploys and the live privacy check is in the repository's proof folder: 24 database rules, 14 engine tests, 0 accessibility violations (axe-core) in English and Arabic.</p>
+  </section>
   <p class="foot" id="foot"></p>
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797941427';
+import { check } from './engine.mjs?v=1797942348';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -254,7 +266,7 @@ function labels() {
   $('lMonth').textContent = x.month; $('lZone').textContent = x.zone; $('lAmps').textContent = x.amps; $('lKwh').textContent = x.kwh; $('lCharged').textContent = x.charged; $('lPo').textContent = x.noticePrice; $('go').textContent = x.go;
   $('ledgerTitle').textContent = x.ledgerTitle; $('thM').textContent = x.thM; $('thC').textContent = x.thC; $('thV').textContent = x.thV; $('thS').textContent = x.thS; $('foot').textContent = x.foot; $('feed').textContent = feed.live ? x.feedLive(feed.rows) : x.feedOff(feed.rows);
   const zv = $('zone').value || 'city'; $('zone').innerHTML = `<option value="city">${x.city}</option><option value="village">${x.village}</option>`; $('zone').value = zv;
-  const mv = $('month').value || '2026-01';
+  const mv = $('month').value || (pack.months.filter((m) => m.status === 'official').slice(-1)[0] || pack.months[0]).month;
   $('month').innerHTML = pack.months.map((m) => `<option value="${m.month}">${esc(monthName(m.month))}${m.status === 'official' ? '' : ' *'}</option>`).join(''); $('month').value = mv;
   $('ledgerBody').innerHTML = pack.months.map((m) => {
     const src = m.source.startsWith('http') ? `<a href="${esc(m.source)}" rel="noopener">${m.status === 'official' ? (m.source.includes('/ar/details/') ? x.officialPage : x.official) : x.press}</a>` : esc(m.source);
@@ -364,7 +376,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797941427'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797942348'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {

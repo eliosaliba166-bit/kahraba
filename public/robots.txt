@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://kahraba.amplify.app/sitemap.xml
