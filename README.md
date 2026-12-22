@@ -53,7 +53,7 @@ The bill maths runs in the browser (`public/engine.mjs`), so a paused free-tier 
 ```
 node serve.mjs                 # local preview at http://127.0.0.1:4173 (prices from the bundled file)
 node --test engine.test.mjs
-node smoke.mjs                 # checks the live site and backend from outside (22 checks)
+node smoke.mjs                 # checks the live site and backend from outside (23 checks)
 node build.mjs                 # rebuild public/vendor/backend-client.js (needs the three @aws-amplifygen3 packages in node_modules)
 bash deploy.sh                 # deploy to the preview environment (PROD=1 for production)
 ```
