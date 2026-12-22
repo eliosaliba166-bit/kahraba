@@ -48,6 +48,7 @@ The bill maths runs in the browser (`public/engine.mjs`), so a paused free-tier 
 - Database rules: `db/rls.test.mjs` runs the actual migration in a real Postgres (PGlite) and checks 24 rules: user B cannot read, change or take over user A's rows; the ledger cannot be written; official rows must point at the ministry; and the community function hides a month until 5 different people reported it, never counts press months and never returns an identifier.
 - Lighthouse (mobile, production): Performance 96, Accessibility 100, Best Practices 100, SEO 100, layout shift 0 (proof/lighthouse-summary.txt).
 - Lighthouse 13.9.1 agentic-browsing category (preview site): 100, after `llms.txt` got links. The page also registers a WebMCP tool, `check_generator_bill`, where the browser supports it (not measured by Lighthouse in headless mode).
+- Installable and offline-capable (blackouts, weak data): a web app manifest and a small service worker (`public/sw.js`, network first so a connected visitor always gets the newest tariff). Checked in a browser that the worker activates and saves the page, engine and tariff file; a full airplane-mode test is not done.
 - Dollar view: every result also shows the bill in dollars at the 89,700 LL per USD rate that the ministry states in its own notices (rate and its four source links are in `tariffs.json`).
 - Not run: the Amplify `db lint` security check (needs Docker or psql, which the author laptop does not have).
 

@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Kahraba: check the paper before you pay the man</title>
 <link rel="icon" href="/favicon.png" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="theme-color" content="#e9e2d3">
 <meta name="description" content="Type what is on your private-generator bill. Kahraba prints what it should say under the Energy Ministry tariff, with the source of every number.">
 <meta property="og:image" content="https://kahraba.amplify.app/og-cover.png">
 <meta property="og:type" content="website">
@@ -147,7 +150,7 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797954845';
+import { check } from './engine.mjs?v=1797955686';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -378,7 +381,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797954845'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797955686'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {
@@ -468,6 +471,7 @@ if (hashParams.get('m')) {
 if (hashParams.get('s')) setTimeout(() => { const el = $(hashParams.get('s')) || document.querySelector('#' + hashParams.get('s')); if (el) el.scrollIntoView({ block: 'start' }); }, 150);
 // the private notebook and community counts are not needed to read a result, so they load once the page is idle
 (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => startBackend(), { timeout: 2000 });
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </body>
 </html>

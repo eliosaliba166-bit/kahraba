@@ -15,7 +15,7 @@ ok('home answers 200', home.status === 200);
 for (const k of ['Check the paper before you pay the man', '3,520,500 LL', 'energyandwater.gov.lb', 'github.com/eliosaliba166-bit/kahraba', 'application/ld+json']) {
   ok('static HTML contains: ' + k, home.text.includes(k));
 }
-for (const p of ['/tariffs.json', '/engine.mjs', '/favicon.png', '/robots.txt', '/sitemap.xml', '/og-cover.png', '/llms.txt', '/sample-bill.png']) {
+for (const p of ['/tariffs.json', '/engine.mjs', '/favicon.png', '/robots.txt', '/sitemap.xml', '/og-cover.png', '/llms.txt', '/sample-bill.png', '/manifest.webmanifest', '/sw.js', '/icon-192.png', '/icon-512.png']) {
   const r = await fetch(base + p); ok('GET ' + p, r.status === 200, String(r.status));
 }
 
