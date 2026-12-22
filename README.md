@@ -26,6 +26,22 @@ Check by hand: January 2026, 10 A, city, 100 kWh -> 685,000 + 100 x 28,355 = 3,5
 - `saved_checks`: private notebook. Email sign-in (Better Auth) and row-level security: a signed-in person reads and changes only their own rows. Migration: `migrations/*_tariff_months_and_saved_checks.sql`.
 - Agent Toolkit: the `aws-amplify` skill was installed with `aws agent-toolkit add-skill --skill-name aws-amplify` and used to build this (proof: `proof/agent-toolkit-add-skill.txt`).
 
+## Architecture
+```mermaid
+flowchart LR
+  P[Visitor browser<br/>static page + engine.mjs] -->|reads prices, public| D[(Amplify Gen 3 Postgres<br/>tariff_months, public read)]
+  P -->|sign in, save checks| A[Better Auth]
+  A --> S[(saved_checks<br/>row-level security: owner only)]
+  P -->|community_counts RPC| C[security-definer function<br/>counts only, k = 5]
+  C --> S
+  P -.->|fallback if backend is down| T[bundled tariffs.json]
+  M[Ministry notices<br/>files and pages] -->|each row cites its source| D
+```
+The bill maths runs in the browser (`public/engine.mjs`), so a paused free-tier backend cannot stop a check. The database holds the price ledger (public, read-only) and each signed-in person's private notebook.
+
+## Sample bill
+`public/sample-bill.png` is an invented example stamped SAMPLE (demo data): January 2026, 10 A, 100 kWh, asked 4,000,000 LL. The "Try the sample bill" button and the demo video use it. It is not a real person's bill and is not presented as one.
+
 ## Proof you can open
 - `proof/`: real command output for the skill install and each deploy, and a live two-account privacy check.
 - Engine tests: `node --test engine.test.mjs` (14 tests: hand-computed bills, rejected inputs, press months cannot claim an overcharge, notice price used and labelled, every ledger row has a source).
@@ -37,6 +53,7 @@ Check by hand: January 2026, 10 A, city, 100 kWh -> 685,000 + 100 x 28,355 = 3,5
 ```
 node serve.mjs                 # local preview at http://127.0.0.1:4173 (prices from the bundled file)
 node --test engine.test.mjs
+node smoke.mjs                 # checks the live site and backend from outside (22 checks)
 node build.mjs                 # rebuild public/vendor/backend-client.js (needs the three @aws-amplifygen3 packages in node_modules)
 bash deploy.sh                 # deploy to the preview environment (PROD=1 for production)
 ```

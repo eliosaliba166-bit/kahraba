@@ -1,0 +1,17 @@
+name: tests
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Engine tests (bills, rejected inputs, press months never accuse)
+        run: node --test engine.test.mjs
+      - name: Database rules in a real Postgres (PGlite): migrations, row-level security, community counts
+        run: |
+          mkdir /tmp/rls && cp db/rls.test.mjs /tmp/rls/ && cd /tmp/rls
+          npm init -y >/dev/null && npm install @electric-sql/pglite --no-audit --no-fund
+          KAHRABA_DIR="$GITHUB_WORKSPACE" node rls.test.mjs

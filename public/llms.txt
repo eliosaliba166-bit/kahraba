@@ -1,0 +1,20 @@
+# Kahraba
+> Checks a Lebanese private-generator bill against the Ministry of Energy and Water tariff. Open source (MIT), built on AWS Amplify Gen 3. Made for the AWS Amplify Your Ideas competition.
+
+## What it does
+bill = fixed charge by amps + kWh on the meter x the month's price per kWh.
+Fixed charge: 385,000 LL for 5 A, 685,000 LL for 10 A, plus 300,000 LL for each extra 5 A. Price per kWh is set monthly by the ministry (a lower price for cities, a higher price for villages, scattered areas or network longer than 300 m).
+Worked example: January 2026, 10 A, city, 100 kWh: 685,000 + 100 x 28,355 = 3,520,500 LL. If the owner asked 4,000,000 LL, that is 479,500 LL (13.6%) over.
+
+## Data and honesty
+- Official months (read from the ministry's own files and pages): December 2025, January 2026, September 2026, October 2026.
+- Other months (March, April, June, August, November 2026) are press copies of ministry notices: stamped UNCONFIRMED, never called an overcharge, no complaint is produced.
+- A month that is not in the table is refused, not guessed.
+
+## Where to look
+- App: https://kahraba.amplify.app/
+- Reopen an exact check: https://kahraba.amplify.app/#m=2026-01&z=city&a=10&k=100&c=4000000 (numbers stay in the URL fragment, never sent to a server)
+- Price table as data: https://kahraba.amplify.app/tariffs.json (each row has status and source)
+- Code and proof (tests, deploy logs, privacy check, accessibility, Lighthouse): https://github.com/eliosaliba166-bit/kahraba
+- Public read-only Data API (Amplify Gen 3 backend): the base URL and publishable key are in https://kahraba.amplify.app/backend.json ; table tariff_months is readable by anyone, saved_checks is private (row-level security), function community_counts returns anonymous counts only for months with 5 or more different reporters.
+- Sample bill (invented, stamped SAMPLE, not a real customer): https://kahraba.amplify.app/sample-bill.png ; the Try the sample bill button uses it.
