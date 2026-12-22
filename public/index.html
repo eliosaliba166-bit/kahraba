@@ -144,13 +144,13 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
     <p>Kahraba checks a Lebanese private-generator bill against the Ministry of Energy and Water tariff. The rule: <b>bill = fixed charge by amps + kWh on your meter x the month's price per kWh</b>. The fixed charge is 385,000 LL for 5 A, 685,000 LL for 10 A, plus 300,000 LL for each extra 5 A.</p>
     <p>Worked example: January 2026, 10 A, city, 100 kWh: 685,000 + 100 x 28,355 = <b>3,520,500 LL</b>. If you were asked 4,000,000 LL, that is 479,500 LL (13.6%) over the tariff.</p>
     <p>Sources: official months are read from the ministry's own files and pages, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2025-12-31.doc" rel="noopener">December 2025</a>, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc" rel="noopener">January 2026</a>, <a href="https://www.energyandwater.gov.lb/ar/details/101205/sep-2026" rel="noopener">September 2026</a> and <a href="https://www.energyandwater.gov.lb/ar/details/101222/oct-2026" rel="noopener">October 2026</a>. The ministry's own <a href="https://www.energyandwater.gov.lb/ar/prices?type=2" rel="noopener">generator-price table</a> also lists the city price for February to June and November 2026. August 2026 and the November village price are press copies of ministry notices: they get an UNCONFIRMED stamp and never produce a complaint.</p>
-    <p>Built on AWS Amplify Gen 3 (hosting, Postgres, sign-in, row-level security) with the Agent Toolkit Amplify skill. Code (MIT): <a href="https://github.com/eliosaliba166-bit/kahraba" rel="noopener">github.com/eliosaliba166-bit/kahraba</a>. Proof of tests, deploys and the live privacy check is in the repository's proof folder: 24 database rules, 14 engine tests, 0 accessibility violations (axe-core) in English and Arabic.</p>
+    <p>Built on AWS Amplify Gen 3 (hosting, Postgres, sign-in, row-level security) with the Agent Toolkit Amplify skill. Code (MIT): <a href="https://github.com/eliosaliba166-bit/kahraba" rel="noopener">github.com/eliosaliba166-bit/kahraba</a>. Proof of tests, deploys and the live privacy check is in the repository's proof folder: 25 database rules, 18 engine tests, 0 accessibility violations (axe-core) in English and Arabic.</p>
   </section>
   <p class="foot" id="foot">Prices come from the Lebanese Energy and Water Ministry monthly notices. Your numbers stay in your browser unless you sign in and press Save this check. This page is not legal advice; it shows the arithmetic and where each number came from.</p>
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797958274';
+import { check } from './engine.mjs?v=1797960432';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -381,7 +381,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797958274'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797960432'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {
@@ -471,7 +471,7 @@ if (hashParams.get('m')) {
 if (hashParams.get('s')) setTimeout(() => { const el = $(hashParams.get('s')) || document.querySelector('#' + hashParams.get('s')); if (el) el.scrollIntoView({ block: 'start' }); }, 150);
 // the private notebook and community counts are not needed to read a result, so they load once the page is idle
 (window.requestIdleCallback || ((f) => setTimeout(f, 200)))(() => startBackend(), { timeout: 2000 });
-if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol === 'https:' && !hashParams.get('v')) navigator.serviceWorker.register('/sw.js').catch(() => {});
 </script>
 </body>
 </html>
