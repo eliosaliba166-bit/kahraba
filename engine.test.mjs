@@ -39,9 +39,29 @@ test('undercharge and exact are reported as such', () => {
 });
 
 test('press-only months compute but cannot claim a legal overcharge', () => {
-  const r = check(pack, { month: '2026-11', zone: 'city', amps: 10, kwh: 100, charged: 9000000 });
-  assert.equal(r.lawful, 685000 + 100 * 50382);
+  const r = check(pack, { month: '2026-08', zone: 'city', amps: 10, kwh: 100, charged: 9000000 });
+  assert.equal(r.lawful, 685000 + 100 * 48241);
   assert.equal(r.canClaimOvercharge, false);
+  assert.equal(r.tariffStatus, 'press');
+});
+
+test('November 2026: the city price is in the ministry table (official), the village price is still a press copy', () => {
+  const city = check(pack, { month: '2026-11', zone: 'city', amps: 10, kwh: 100, charged: 9000000 });
+  assert.equal(city.lawful, 685000 + 100 * 50382);
+  assert.equal(city.canClaimOvercharge, true);
+  const village = check(pack, { month: '2026-11', zone: 'village', amps: 10, kwh: 100, charged: 9000000 });
+  assert.equal(village.lawful, 685000 + 100 * 55420);
+  assert.equal(village.canClaimOvercharge, false);
+});
+
+test('months confirmed by the ministry table: Feb to Jun 2026 city prices', () => {
+  const want = { '2026-02': 30244, '2026-03': 40580, '2026-04': 49395, '2026-05': 46289, '2026-06': 41973 };
+  for (const [m, price] of Object.entries(want)) {
+    const r = check(pack, { month: m, zone: 'city', amps: 5, kwh: 10 });
+    assert.equal(r.pricePerKwh, price, m);
+    assert.equal(r.tariffStatus, 'official', m);
+    assert.ok(check(pack, { month: m, zone: 'village', amps: 5, kwh: 10 }).error, m + ' village is not recorded');
+  }
 });
 
 test('unknown months and missing zone prices say so', () => {
@@ -59,7 +79,7 @@ test('ledger rows: official rows point at a ministry file; every row has a month
   for (const m of pack.months) {
     assert.match(m.month, /^\d{4}-\d{2}$/);
     assert.ok(m.source);
-    if (m.status === 'official') assert.match(m.source, /^https:\/\/(www\.)?energyandwater\.gov\.lb\/(mediafiles\/prices|ar\/details)\//);
+    if (m.status === 'official') assert.match(m.source, /^https:\/\/(www\.)?energyandwater\.gov\.lb\/(mediafiles\/prices\/|ar\/details\/|ar\/prices\?type=2$)/);
   }
 });
 

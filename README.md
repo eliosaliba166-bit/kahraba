@@ -14,8 +14,9 @@ Type what is on your private-generator bill in Lebanon. Kahraba prints a receipt
 Check by hand: January 2026, 10 A, city, 100 kWh -> 685,000 + 100 x 28,355 = 3,520,500 LL.
 
 ## What is real and what is not
-- Official, read from the ministry's own files: December 2025 and January 2026 (`status: official`, source is an `energyandwater.gov.lb` file).
-- Press copies of later ministry notices (`status: press`): shown as estimates with the UNCONFIRMED stamp. The app never calls a press-copy month an overcharge and never produces a complaint for one.
+- Official (`status: official`, source is an `energyandwater.gov.lb` file, page, or the ministry's generator-price table at `/ar/prices?type=2`): city prices for December 2025 to June 2026 and September to November 2026. February to June and November come from that table (its rows are loaded by the page's own script from `/ajax/pricesCtrl.php`); the table has no village column. Village prices are official for December 2025, January, September and October 2026.
+- Press copies (`status: press`, or `villageStatus: press`): August 2026 and the November 2026 village price. They are shown as estimates with the UNCONFIRMED stamp. The app never calls a press-copy price an overcharge and never produces a complaint for one.
+- July 2026 is not in the ministry table and is refused.
 - A month not in the table is refused, not guessed. December 2026 is not published yet.
 - No users yet. The author is the first one. There is no demo data in the tables.
 

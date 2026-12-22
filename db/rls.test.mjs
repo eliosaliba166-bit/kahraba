@@ -38,6 +38,11 @@ assert.equal(await count('anon', '', 'tariff_months'), pack.months.length); ok('
 assert.equal(await count('authenticated', A, 'tariff_months'), pack.months.length); ok('signed-in user reads the ledger');
 const official = (await db.query("select count(*)::int c from tariff_months where status='official' and (source like 'https://energyandwater.gov.lb/%' or source like 'https://www.energyandwater.gov.lb/%')")).rows[0].c;
 assert.equal(official, pack.months.filter((m) => m.status === 'official').length); ok('every official row points at the ministry site, and the database agrees with tariffs.json on which rows are official');
+{ // every price, status and village status in the database equals the bundled tariffs.json
+  const rows = (await db.query('select month, city, village, status, village_status from tariff_months order by month')).rows;
+  const want = pack.months.map((m) => ({ month: m.month, city: m.city ?? null, village: m.village ?? null, status: m.status, village_status: m.villageStatus ?? null })).sort((x, y) => (x.month < y.month ? -1 : 1));
+  assert.deepEqual(rows, want); ok('prices, statuses and village statuses in the database equal tariffs.json, month by month');
+}
 assert.ok(await as('authenticated', A, () => denied(() => db.query("insert into tariff_months values ('x','2026-12',1,1,null,'press','s','2026-12-22')")))); ok('signed-in user cannot write the ledger');
 assert.ok(await as('anon', '', () => denied(() => db.query('update tariff_months set city=1')))); ok('anon cannot change the ledger');
 assert.ok(await as('anon', '', () => denied(() => db.query('select * from saved_checks')))); ok('anon has no grant on private bills');
@@ -72,8 +77,8 @@ const cc = (await counts('anon', '')).rows;
 assert.equal(cc.length, 1); assert.equal(cc[0].reporters, 5); assert.equal(cc[0].checks, 5); assert.equal(cc[0].over_count, 4);
 assert.equal(Number(cc[0].pooled_over_pct), 13.6); ok('5 reporters: month appears with counts 5/5/4 and pooled 13.6% over');
 assert.deepEqual(Object.keys(cc[0]).sort(), ['checks', 'month', 'over_count', 'pooled_over_pct', 'reporters']); ok('the function returns no user id and no single-bill amounts');
-for (const u of users) await addCheck(u, '2026-11', 9000000);
-assert.ok(!(await counts('authenticated', 'c1')).rows.some((r) => r.month === '2026-11')); ok('a press month is never counted, even with 5 reporters');
+for (const u of users) await addCheck(u, '2026-08', 9000000);
+assert.ok(!(await counts('authenticated', 'c1')).rows.some((r) => r.month === '2026-08')); ok('a press month is never counted, even with 5 reporters');
 assert.ok(await as('anon', '', () => denied(() => db.query('select * from saved_checks')))); ok('anon still cannot read saved_checks directly');
 assert.equal((await counts('authenticated', 'c1')).rows.length, 1); ok('signed-in users see the same public counts');
 

@@ -18,6 +18,8 @@ export function priceFor(pack, month, zone) {
   if (zone !== 'city' && zone !== 'village') return { error: 'zone must be city or village' };
   const p = m[zone];
   if (!Number.isInteger(p)) return { error: `${zone} price for ${month} not recorded yet` };
+  // a month can have an official city price and a village price that is still a press copy
+  if (zone === 'village' && m.villageStatus) return { value: p, status: m.villageStatus, source: m.villageSource || m.source };
   return { value: p, status: m.status, source: m.source };
 }
 

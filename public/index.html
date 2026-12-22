@@ -143,14 +143,14 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
     <h2>About this checker</h2>
     <p>Kahraba checks a Lebanese private-generator bill against the Ministry of Energy and Water tariff. The rule: <b>bill = fixed charge by amps + kWh on your meter x the month's price per kWh</b>. The fixed charge is 385,000 LL for 5 A, 685,000 LL for 10 A, plus 300,000 LL for each extra 5 A.</p>
     <p>Worked example: January 2026, 10 A, city, 100 kWh: 685,000 + 100 x 28,355 = <b>3,520,500 LL</b>. If you were asked 4,000,000 LL, that is 479,500 LL (13.6%) over the tariff.</p>
-    <p>Sources: official months are read from the ministry's own files and pages, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2025-12-31.doc" rel="noopener">December 2025</a>, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc" rel="noopener">January 2026</a>, <a href="https://www.energyandwater.gov.lb/ar/details/101205/sep-2026" rel="noopener">September 2026</a> and <a href="https://www.energyandwater.gov.lb/ar/details/101222/oct-2026" rel="noopener">October 2026</a>. Other months are press copies of ministry notices: they get an UNCONFIRMED stamp and never produce a complaint.</p>
+    <p>Sources: official months are read from the ministry's own files and pages, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2025-12-31.doc" rel="noopener">December 2025</a>, <a href="https://energyandwater.gov.lb/mediafiles/prices/2-2026-02-05.doc" rel="noopener">January 2026</a>, <a href="https://www.energyandwater.gov.lb/ar/details/101205/sep-2026" rel="noopener">September 2026</a> and <a href="https://www.energyandwater.gov.lb/ar/details/101222/oct-2026" rel="noopener">October 2026</a>. The ministry's own <a href="https://www.energyandwater.gov.lb/ar/prices?type=2" rel="noopener">generator-price table</a> also lists the city price for February to June and November 2026. August 2026 and the November village price are press copies of ministry notices: they get an UNCONFIRMED stamp and never produce a complaint.</p>
     <p>Built on AWS Amplify Gen 3 (hosting, Postgres, sign-in, row-level security) with the Agent Toolkit Amplify skill. Code (MIT): <a href="https://github.com/eliosaliba166-bit/kahraba" rel="noopener">github.com/eliosaliba166-bit/kahraba</a>. Proof of tests, deploys and the live privacy check is in the repository's proof folder: 24 database rules, 14 engine tests, 0 accessibility violations (axe-core) in English and Arabic.</p>
   </section>
   <p class="foot" id="foot">Prices come from the Lebanese Energy and Water Ministry monthly notices. Your numbers stay in your browser unless you sign in and press Save this check. This page is not legal advice; it shows the arithmetic and where each number came from.</p>
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797955686';
+import { check } from './engine.mjs?v=1797958032';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -161,7 +161,7 @@ try {
   if (r.ok) {
     const rows = await r.json();
     if (Array.isArray(rows) && rows.length) {
-      pack = { ...pack, months: rows.map((x) => ({ month: x.month, city: x.city, village: x.village, dieselCan20L: x.diesel_can_20l, status: x.status, source: x.source, fetched: x.fetched })) };
+      pack = { ...pack, months: rows.map((x) => ({ month: x.month, city: x.city, village: x.village, dieselCan20L: x.diesel_can_20l, status: x.status, source: x.source, fetched: x.fetched, villageStatus: x.village_status || undefined, villageSource: x.village_source || undefined, sourceNote: x.source_note || undefined })) };
       feed = { live: true, rows: rows.length };
     }
   }
@@ -187,7 +187,7 @@ const T = {
     banned: 'Not allowed on top (ministry notice): VAT unless he is registered, maintenance or any other fee, an extra fee for solar users.',
     saveCard: 'Save as picture', print: 'Print the complaint', copy: 'Copy complaint',
     sheetTitle: 'Complaint to send', err: 'Cannot print this one: ',
-    ledgerTitle: 'Every price this page uses, with its source', thM: 'Month', thC: 'City LL/kWh', thV: 'Village LL/kWh', thS: 'Source', official: 'ministry file', officialPage: 'ministry page', press: 'press copy', pending: 'not recorded',
+    ledgerTitle: 'Every price this page uses, with its source', thM: 'Month', thC: 'City LL/kWh', thV: 'Village LL/kWh', thS: 'Source', official: 'ministry file', officialPage: 'ministry page', officialTable: 'ministry table', villagePress: 'village: press copy', press: 'press copy', pending: 'not recorded',
     linkBtn: 'Copy link to this check', linkCopied: 'Link copied.', waBtn: 'Send on WhatsApp', waOver: (r, f) => `Kahraba check, ${r.monthLabel}: the bill under the Energy Ministry tariff is ${f(r.lawful)} LL; I was asked ${f(r.charged)} LL (${r.difference > 0 ? '+' : ''}${f(r.difference)} LL). Tariff source: ${r.source}
 Check yours: https://kahraba.amplify.app`, waAsk: (r) => `Hello, can you show me the Energy Ministry generator tariff notice for ${r.monthLabel}? What price per kWh is printed on it? Thank you.`, sampleBtn: 'Try the sample bill (demo data)', sampleLink: 'see it', usdNote: (u, f) => `In dollars at the ministry's own rate of ${f(u.rate)} LL per USD: bill at tariff about $${u.lawful.toFixed(2)}` + (u.charged !== undefined ? `, asked about $${u.charged.toFixed(2)}, difference about ${u.difference > 0 ? '+' : u.difference < 0 ? '-' : ''}$${Math.abs(u.difference).toFixed(2)}.` : '.'), noticePrice: 'Optional: price per kWh printed on the ministry notice you hold (LL)', noteNotice: 'Price taken from the ministry notice you hold, as you typed it. We have not checked that notice; keep a copy or a photo of it.', comTitle: 'What others reported', comNone: 'No month is shown yet. A month appears here only when 5 or more different signed-in people have saved a check for it, and no single bill is ever shown.', comRow: (m, r, n, o, p) => `${m}: ${r} people saved ${n} checks, ${o} of them over the tariff` + (p ? ` (pooled ${p}% over)` : ''), comNote: 'Counts come from checks typed by signed-in users on months read from a ministry page. They are not verified.',
     nbTitle: 'Your notebook', nbIntro: 'Keep each month check, private to you. Saved in the Amplify database; row-level security means no one else can read your rows.', email: 'Email', password: 'Password (8+ characters)', signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', signedAs: (e) => `Signed in as ${e}`, saveCheck: 'Save this check', saved: 'Saved to your notebook.', nbEmpty: 'Nothing saved yet. Run a check and press Save this check.', del: 'Delete', authErr: 'Could not sign in: ', nbOver: 'over', nbUnder: 'under', nbOk: 'matches', nbAsked: 'asked',
@@ -212,7 +212,7 @@ Check yours: https://kahraba.amplify.app`, waAsk: (r) => `Hello, can you show me
     banned: 'ممنوع إضافته (بيان الوزارة): ضريبة القيمة المضافة لغير المسجّل، رسوم صيانة أو غيرها، رسم إضافي لمستخدمي الطاقة الشمسية.',
     saveCard: 'احفظها كصورة', print: 'اطبع الشكوى', copy: 'انسخ الشكوى',
     sheetTitle: 'الشكوى للإرسال', err: 'ما قدرنا نطبعها: ',
-    ledgerTitle: 'كل الأسعار المستعملة هون مع مصدرها', thM: 'الشهر', thC: 'مدينة ل.ل./ك.و.س', thV: 'قرية ل.ل./ك.و.س', thS: 'المصدر', official: 'ملف الوزارة', officialPage: 'صفحة الوزارة', press: 'نسخة صحفية', pending: 'غير مسجّل',
+    ledgerTitle: 'كل الأسعار المستعملة هون مع مصدرها', thM: 'الشهر', thC: 'مدينة ل.ل./ك.و.س', thV: 'قرية ل.ل./ك.و.س', thS: 'المصدر', official: 'ملف الوزارة', officialPage: 'صفحة الوزارة', officialTable: 'جدول الوزارة', villagePress: 'القرية: نسخة صحافية', press: 'نسخة صحفية', pending: 'غير مسجّل',
     linkBtn: 'انسخ رابط هالفحص', linkCopied: 'اننسخ الرابط.', waBtn: 'ارسل عبر واتساب', waOver: (r, f) => `فحص كهرباء، ${r.monthLabel}: الفاتورة وفق تسعيرة وزارة الطاقة هي ${f(r.lawful)} ل.ل.؛ وطُلب مني ${f(r.charged)} ل.ل. (${r.difference > 0 ? '+' : ''}${f(r.difference)} ل.ل.). مصدر التسعيرة: ${r.source}
 افحص فاتورتك: https://kahraba.amplify.app`, waAsk: (r) => `مرحبا، ممكن تريني بيان وزارة الطاقة لتسعيرة المولدات لشهر ${r.monthLabel}؟ شو السعر المكتوب عليه للكيلوواط ساعة؟ شكرا.`, sampleBtn: 'جرّب فاتورة نموذجية (بيانات تجريبية)', sampleLink: 'شوفها', usdNote: (u, f) => `بالدولار وفق سعر الوزارة نفسها (${f(u.rate)} ل.ل. للدولار): الفاتورة وفق التسعيرة حوالي $${u.lawful.toFixed(2)}` + (u.charged !== undefined ? `، المطلوب حوالي $${u.charged.toFixed(2)}، الفرق حوالي ${u.difference > 0 ? '+' : u.difference < 0 ? '-' : ''}$${Math.abs(u.difference).toFixed(2)}.` : '.'), noticePrice: 'اختياري: سعر الكيلوواط ساعة المكتوب على بيان الوزارة الذي بحوزتك (ل.ل.)', noteNotice: 'السعر مأخوذ من بيان الوزارة الذي بحوزتك كما كتبته. لم نتحقق من البيان؛ احتفظ بنسخة أو صورة عنه.', comTitle: 'شو بلّغ الآخرون', comNone: 'ما في شهر معروض بعد. بيظهر الشهر هون فقط لما 5 أشخاص مختلفين أو أكثر يكونوا حفظوا فحصاً عنه، وما بتنعرض أي فاتورة لوحدها.', comRow: (m, r, n, o, p) => `${m}: ${r} أشخاص حفظوا ${n} فحوصات، منها ${o} فوق التسعيرة` + (p ? ` (المجموع ${p}% زيادة)` : ''), comNote: 'الأرقام من فحوصات كتبها مستخدمون مسجّلون على أشهر مقروءة من صفحة الوزارة. لم يتم التحقق منها.',
     nbTitle: 'دفترك', nbIntro: 'احفظ فحص كل شهر، خاص فيك. محفوظ في قاعدة بيانات Amplify؛ وبفضل أمان الصفوف ما حدا غيرك بيقدر يقرأ صفوفك.', email: 'البريد الإلكتروني', password: 'كلمة السر (8 أحرف على الأقل)', signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', signedAs: (e) => `مسجّل باسم ${e}`, saveCheck: 'احفظ هالفحص', saved: 'انحفظ بدفترك.', nbEmpty: 'ما في شي محفوظ. اعمل فحص واضغط احفظ هالفحص.', del: 'احذف', authErr: 'تعذر الدخول: ', nbOver: 'زيادة', nbUnder: 'أقل', nbOk: 'مطابقة', nbAsked: 'المطلوب',
@@ -273,7 +273,7 @@ function labels() {
   const mv = $('month').value || (pack.months.filter((m) => m.status === 'official').slice(-1)[0] || pack.months[0]).month;
   $('month').innerHTML = pack.months.map((m) => `<option value="${m.month}">${esc(monthName(m.month))}${m.status === 'official' ? '' : ' *'}</option>`).join(''); $('month').value = mv;
   $('ledgerBody').innerHTML = pack.months.map((m) => {
-    const src = m.source.startsWith('http') ? `<a href="${esc(m.source)}" rel="noopener">${m.status === 'official' ? (m.source.includes('/ar/details/') ? x.officialPage : x.official) : x.press}</a>` : esc(m.source);
+    const src = m.source.startsWith('http') ? `<a href="${esc(m.source)}" rel="noopener"${m.sourceNote ? ` title="${esc(m.sourceNote)}"` : ''}>${m.status === 'official' ? (m.source.includes('/ar/prices') ? x.officialTable : m.source.includes('/ar/details/') ? x.officialPage : x.official) : x.press}</a>${m.villageStatus === 'press' ? ` <small>(${x.villagePress})</small>` : ''}` : esc(m.source);
     return `<tr><td>${esc(monthName(m.month))}</td><td class="num">${Number.isInteger(m.city) ? fmt(m.city) : x.pending}</td><td class="num">${Number.isInteger(m.village) ? fmt(m.village) : x.pending}</td><td>${src}</td></tr>`;
   }).join('');
   chartAndFact();
@@ -381,7 +381,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797955686'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1797958032'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {

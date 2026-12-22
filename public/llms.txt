@@ -12,8 +12,8 @@ Fixed charge: 385,000 LL for 5 A, 685,000 LL for 10 A, plus 300,000 LL for each 
 Worked example: January 2026, 10 A, city, 100 kWh: 685,000 + 100 x 28,355 = 3,520,500 LL. If the owner asked 4,000,000 LL, that is 479,500 LL (13.6%) over.
 
 ## Data and honesty
-- Official months (read from the ministry's own files and pages): December 2025, January 2026, September 2026, October 2026.
-- Other months (March, April, June, August, November 2026) are press copies of ministry notices: stamped UNCONFIRMED, never called an overcharge, no complaint is produced.
+- Official city prices (read from the ministry's own files, pages and its generator-price table https://www.energyandwater.gov.lb/ar/prices?type=2): December 2025 to June 2026 (February to June from the table) and September to November 2026. Official village prices: December 2025, January, September and October 2026.
+- Press copies (stamped UNCONFIRMED, never called an overcharge, no complaint is produced): August 2026 and the November 2026 village price. July 2026 is not published in the ministry table and is refused.
 - A month that is not in the table is refused, not guessed.
 
 ## Where to look

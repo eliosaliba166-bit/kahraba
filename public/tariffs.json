@@ -34,29 +34,54 @@
       "fetched": "2026-12-22"
     },
     {
+      "month": "2026-02",
+      "city": 30244,
+      "village": null,
+      "dieselCan20L": 1398957,
+      "status": "official",
+      "source": "https://www.energyandwater.gov.lb/ar/prices?type=2",
+      "sourceNote": "row dated Monday 2 March 2026 in the ministry table",
+      "fetched": "2026-12-22"
+    },
+    {
       "month": "2026-03",
       "city": 40580,
       "village": null,
-      "status": "press",
-      "source": "https://today.lorientlejour.com/article/1501519/generator-rates-rise-again-in-lebanon-on-march-bills.html",
-      "fetched": "2026-12-22"
+      "status": "official",
+      "source": "https://www.energyandwater.gov.lb/ar/prices?type=2",
+      "fetched": "2026-12-22",
+      "sourceNote": "row dated Monday 30 March 2026 in the ministry table",
+      "dieselCan20L": 1982753
     },
     {
       "month": "2026-04",
       "city": 49395,
       "village": null,
-      "status": "press",
-      "source": "https://today.lorientlejour.com/article/1505310/generator-rates-in-lebanon-have-jumped-63-in-two-months.html",
+      "status": "official",
+      "source": "https://www.energyandwater.gov.lb/ar/prices?type=2",
       "fetched": "2026-12-22",
-      "dieselCan20L": 2480683
+      "dieselCan20L": 2480683,
+      "sourceNote": "row dated Thursday 30 April 2026 in the ministry table"
+    },
+    {
+      "month": "2026-05",
+      "city": 46289,
+      "village": null,
+      "dieselCan20L": 2305205,
+      "status": "official",
+      "source": "https://www.energyandwater.gov.lb/ar/prices?type=2",
+      "sourceNote": "row dated Friday 29 May 2026 in the ministry table",
+      "fetched": "2026-12-22"
     },
     {
       "month": "2026-06",
       "city": 41973,
       "village": null,
-      "status": "press",
-      "source": "https://today.lorientlejour.com/article/1539683/generator-tariffs-drop-by-nearly-10-in-lebanon.html",
-      "fetched": "2026-12-22"
+      "status": "official",
+      "source": "https://www.energyandwater.gov.lb/ar/prices?type=2",
+      "fetched": "2026-12-22",
+      "sourceNote": "row dated Tuesday 30 June 2026 in the ministry table",
+      "dieselCan20L": 2061450
     },
     {
       "month": "2026-08",
@@ -89,9 +114,12 @@
       "city": 50382,
       "village": 55420,
       "dieselCan20L": 2536417,
-      "status": "press",
-      "source": "https://www.tayyar.org/News/Lebanon/750889/_guid=750889",
-      "fetched": "2026-12-22"
+      "status": "official",
+      "source": "https://www.energyandwater.gov.lb/ar/prices?type=2",
+      "fetched": "2026-12-22",
+      "sourceNote": "row dated Thursday 26 November 2026 in the ministry table (it has no village price)",
+      "villageStatus": "press",
+      "villageSource": "https://www.tayyar.org/News/Lebanon/750889/_guid=750889"
     }
   ],
   "usdRate": {
