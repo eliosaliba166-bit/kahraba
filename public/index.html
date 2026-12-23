@@ -150,7 +150,7 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1797962116';
+import { check } from './engine.mjs?v=1798012429';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -381,7 +381,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1797962116'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1798012429'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {

@@ -1,0 +1,12 @@
+ministry table: 19 rows on page 1
+ok   2026-11  50382
+ok   2026-10  52622
+ok   2026-09  52840
+ok   2026-06  41973
+ok   2026-05  46289
+ok   2026-04  49395
+ok   2026-03  40580
+ok   2026-02  30244
+ok   2026-01  28355
+ok   2025-12  29975
+note 2026-08 is in the ledger (press) but not in the ministry table
