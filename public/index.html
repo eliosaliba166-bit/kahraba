@@ -199,8 +199,8 @@ body.om main>:not(.bar):not(.ownav):not(#owner):not(.foot){display:none}
 </main>
 
 <script type="module">
-import { check } from './engine.mjs?v=1798012429';
-import { computeBills, billsToCsv, noticeData, DEMO_TEXT } from './owner.mjs?v=1798012429';
+import { check } from './engine.mjs?v=1798104383';
+import { computeBills, billsToCsv, noticeData, DEMO_TEXT } from './owner.mjs?v=1798104383';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -470,7 +470,7 @@ function saveCard(r, stamp) {
 let backend = null, session = null, notebookRows = [], authMsg = '';
 async function startBackend() {
   if (!cfg) return;
-  try { const { createClient } = await import('./vendor/backend-client.js?v=1798012429'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
+  try { const { createClient } = await import('./vendor/backend-client.js?v=1798104383'); backend = createClient(cfg.url, cfg.key); await refreshSession(); await loadNotebook(); await loadCommunity(); } catch { backend = null; }
 }
 async function refreshSession() { const { data } = await backend.auth.getSession(); session = (data && data.session) || null; }
 async function loadNotebook() {
