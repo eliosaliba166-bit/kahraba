@@ -1,6 +1,6 @@
 # Kahraba: check the paper before you pay the man
 
-Live: https://kahraba.amplify.app (production) and https://preview-5jnc--kahraba.amplify.app (preview). Built on AWS Amplify Gen 3 for the Amplify Your Ideas hackathon. Category: daily life enhancement.
+Demo video: https://youtu.be/qBFpKBLEL_M . Live: https://kahraba.amplify.app (production) and https://preview-5jnc--kahraba.amplify.app (preview). Built on AWS Amplify Gen 3 for the Amplify Your Ideas hackathon. Category: daily life enhancement.
 
 Type what is on your private-generator bill in Lebanon. Kahraba prints a receipt of what it should say under the Energy Ministry tariff, stamps it OVER, CHECKS OUT or UNCONFIRMED, and cites the source of every number.
 
