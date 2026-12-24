@@ -1,0 +1,8 @@
+# Real bill (owner-provided, 24 Dec 2026)
+original-as-received.png: the photo as sent by the owner (already stripped of the subscriber's name and number by the owner; it still shows the operator's name, area, phones, receipt and subscription numbers: DO NOT PUBLISH this file).
+bill-redacted.png: the version for the video and article: operator name, area, phone numbers, receipt number, building address and subscription number are blacked out; period, readings, kWh, price, fixed charge and totals are kept.
+
+What the paper says (Arabic, read from the photo): period December 2026, 5 A, previous reading 2,209, current 2,364, consumption 155 kWh, price per kWh 50,382 L.B.P., consumption value 7,809,210, fixed subscription 385,000, total 8,194,210 L.B.P. (shown as $91.50), issued 24/12/2026, stamped PAID.
+
+Kahraba check (node, engine.mjs, no changes): month 2026-11 (latest official price), city, 5 A, 155 kWh, asked 8,194,210 -> bill at tariff 8,194,210, difference 0, verdict CHECKS OUT (exact). Fixed charge 385,000 for 5 A is the ministry's; 50,382 is the ministry table's price for November 2026 (the December 2026 price is not published yet). By hand: 385,000 + 155 x 50,382 = 385,000 + 7,809,210 = 8,194,210. The dollar figure on the paper implies about 89,554 L.L. per dollar; the ministry's stated rate is 89,700 (91.35 dollars): a 15-cent difference in the conversion only.
+Limits: the bill is dated 24 December and uses the November price because the December price is not yet out; re-check when the ministry posts December. I cannot verify the photo is of a genuine bill beyond what the owner states.
