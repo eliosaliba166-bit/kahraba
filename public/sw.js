@@ -1,7 +1,7 @@
 // Offline copy: the checker runs from the browser, so once visited it also works with no internet (blackouts, bad data).
 // Network first, so a connected visitor always gets the newest tariff; the saved copy is used only when the network fails.
-const CACHE = 'kahraba-v2';
-const SHELL = ['/', '/engine.mjs', '/tariffs.json', '/favicon.png', '/icon-192.png', '/manifest.webmanifest'];
+const CACHE = 'kahraba-v3';
+const SHELL = ['/', '/engine.mjs', '/owner.mjs', '/tariffs.json', '/favicon.png', '/icon-192.png', '/manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {

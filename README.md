@@ -54,10 +54,13 @@ The bill maths runs in the browser (`public/engine.mjs`), so a paused free-tier 
 - Dollar view: every result also shows the bill in dollars at the 89,700 LL per USD rate that the ministry states in its own notices (rate and its four source links are in `tariffs.json`).
 - Not run: the Amplify `db lint` security check (needs Docker or psql, which the author laptop does not have).
 
+## Owner mode (for generator owners)
+A second view, opened from the "For generator owners" button (or the link `#owner`): paste one subscriber per line (name or flat label, amps, previous kWh, current kWh) and get a bill per subscriber from the same `check()` engine, a total, a CSV download and a printable A4 wall notice in English and Arabic (month, ministry price, fixed charge by amps, source link). Logic is in `public/owner.mjs`, tests in `owner.test.mjs` (14 tests). Bad lines (negative or non-integer readings, wrong amps, wrong field count) are rejected with the line number, and no total is shown until every line is right. An unconfirmed press month is refused unless the owner types the price from his ministry notice (then it is labelled as notice). Everything runs in the browser; nothing pasted is sent or stored. The demo data is invented and labelled. It is a calculator, not legal advice.
+
 ## Run it
 ```
 node serve.mjs                 # local preview at http://127.0.0.1:4173 (prices from the bundled file)
-node --test engine.test.mjs
+node --test engine.test.mjs owner.test.mjs
 node smoke.mjs                 # checks the live site and backend from outside (23 checks)
 node build.mjs                 # rebuild public/vendor/backend-client.js (needs the three @aws-amplifygen3 packages in node_modules)
 bash deploy.sh                 # deploy to the preview environment (PROD=1 for production)

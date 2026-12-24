@@ -93,7 +93,36 @@ body.vm main>*{display:none}
 body.vm.v-f main>#f,body.vm.v-out main>#out,body.vm.v-notebook main>#notebook,body.vm.v-community main>#community,body.vm.v-ledger main>#ledger,body.vm.v-sheet main>#out{display:block}
 body.vm.v-sheet #out .printer,body.vm.v-sheet #out .receipt,body.vm.v-sheet #out .after .row{display:none}
 body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hidden]{display:block}
+/* owner mode: a separate view toggled from a nav chip; the checker is untouched when it is off */
+.ownav{margin:10px 0 0}
+body.om main>:not(.bar):not(.ownav):not(#owner):not(.foot){display:none}
+#owner{margin-top:18px}
+#owner h2{font-size:clamp(1.5rem,6vw,2rem);line-height:1.15;margin:8px 0 8px;outline:none}
+#owner h3{font-size:1rem;margin:0 0 4px}
+.warn{border-inline-start:5px solid var(--amber);background:var(--paper);padding:8px 12px;margin:12px 0;font-size:.92rem}
+#owner textarea{width:100%;min-height:9rem;font:.95rem/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--ink);background:transparent;border:2px solid var(--ink);padding:8px;border-radius:4px;resize:vertical;direction:ltr;text-align:left}
+#owner textarea:focus-visible,#ownerBtn:focus-visible{outline:3px solid var(--bulb);outline-offset:2px}
+#owner .hint{font-size:.84rem;color:var(--soft);margin:4px 0 0}
+#owner .row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}#owner .row .chip{flex:1 1 auto}
+#oout{margin-top:18px}
+.otab{width:100%;border-collapse:collapse;font-size:.9rem;table-layout:fixed}
+.otab th:nth-child(1),.otab td:nth-child(1){width:46%}.otab th:nth-child(2),.otab td:nth-child(2){width:11%}.otab th:nth-child(3),.otab td:nth-child(3){width:15%}
+.otab td,.otab th{overflow-wrap:anywhere}
+.otab small{display:block;color:var(--soft);font-size:.78rem;direction:ltr;text-align:start}
+.otab tfoot td{font-weight:700;border-top:2px solid var(--ink)}
+.oerr li{margin:4px 0}
+.paper{background:#fff;color:#000;border:1px solid var(--line);padding:16px;margin-top:18px;box-shadow:0 2px 0 var(--shadow)}
+.paper .cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.paper .col{min-width:0}
+.paper h3{font-size:1.25rem;margin:0 0 4px}
+.paper .big{font-size:2.2rem;font-weight:700;line-height:1.1;margin:6px 0;font-variant-numeric:tabular-nums}
+.paper table{font-size:.95rem;margin:6px 0}
+.paper th,.paper td{border-bottom:1px solid #999}
+.paper .law{font-weight:700;text-align:center;margin:14px 0 4px;font-size:1rem}
+.paper .src{font-size:.78rem;overflow-wrap:anywhere}
+@media (max-width:560px){.paper .cols{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.rl,.stamp{animation:none;opacity:1;transform:none}.stamp{transform:rotate(-12deg)}.flicker{animation:none}body{transition:none}}
+@media print{@page{size:A4;margin:12mm}body.om{background:#fff}body.om main{max-width:none;padding:0}body.om main>:not(#owner){display:none!important}body.om #owner>:not(#onotice){display:none!important}body.om #onotice{border:0;box-shadow:none;padding:0;margin:0}body.om #onotice .cols{grid-template-columns:1fr 1fr;gap:10mm}body.om #onotice .big{font-size:30pt}body.om #onotice .noprint{display:none}body.om #onotice table{font-size:11pt}body.om #onotice h3{font-size:16pt}body.om #onotice .law{font-size:13pt}}
 @media print{body{background:#fff}.bar,.slip,.printer,.after .row,details,.foot,.fact,svg.line,.cap,h1,.lede{display:none}.receipt{box-shadow:none}.sheet{border:0}}
 </style>
 </head>
@@ -106,6 +135,26 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
       <button class="chip" id="lang" type="button">العربية</button>
     </div>
   </div>
+
+  <nav class="ownav" aria-label="Kahraba"><button class="chip" id="ownerBtn" type="button" aria-pressed="false"></button></nav>
+  <section id="owner" hidden aria-labelledby="oTitle">
+    <h2 id="oTitle" tabindex="-1"></h2>
+    <p id="oIntro"></p>
+    <p class="warn" id="oDisc" role="note"></p>
+    <form class="slip" id="of" novalidate>
+      <p><button type="button" class="chip" id="oDemo"></button> <span class="cap" id="oDemoNote"></span></p>
+      <label for="omonth" id="lOMonth"></label><select id="omonth"></select>
+      <p class="hint" id="oMonthHint"></p>
+      <label for="ozone" id="lOZone"></label><select id="ozone"></select>
+      <label for="opo" id="lOPo"></label><input id="opo" type="number" inputmode="numeric" min="1" step="1">
+      <label for="otext" id="lOText"></label>
+      <textarea id="otext" rows="8" spellcheck="false" autocomplete="off" aria-describedby="oHint"></textarea>
+      <p class="hint" id="oHint"></p>
+      <button class="go" id="oGo" type="submit"></button>
+    </form>
+    <div id="oout" aria-live="polite"></div>
+    <div class="paper" id="onotice" aria-labelledby="nTitleEn"></div>
+  </section>
 
   <h1 id="h1">Check the paper before you pay the man.</h1>
   <p class="lede" id="lede">Every month the generator owner hands you a bill. The Energy Ministry publishes the price he is allowed to charge. This puts the two side by side.</p>
@@ -151,6 +200,7 @@ body.vm.v-notebook main>#notebook[hidden],body.vm.v-community main>#community[hi
 
 <script type="module">
 import { check } from './engine.mjs?v=1798012429';
+import { computeBills, billsToCsv, noticeData, DEMO_TEXT } from './owner.mjs?v=1798012429';
 let pack = await (await fetch('./tariffs.json', { cache: 'no-store' })).json();
 let feed = { live: false, rows: pack.months.length };
 let cfg = null;
@@ -192,6 +242,25 @@ const T = {
 Check yours: https://kahraba.amplify.app`, waAsk: (r) => `Hello, can you show me the Energy Ministry generator tariff notice for ${r.monthLabel}? What price per kWh is printed on it? Thank you.`, sampleBtn: 'Try the sample bill (demo data)', sampleLink: 'see it', usdNote: (u, f) => `In dollars at the ministry's own rate of ${f(u.rate)} LL per USD: bill at tariff about $${u.lawful.toFixed(2)}` + (u.charged !== undefined ? `, asked about $${u.charged.toFixed(2)}, difference about ${u.difference > 0 ? '+' : u.difference < 0 ? '-' : ''}$${Math.abs(u.difference).toFixed(2)}.` : '.'), noticePrice: 'Optional: price per kWh printed on the ministry notice you hold (LL)', noteNotice: 'Price taken from the ministry notice you hold, as you typed it. We have not checked that notice; keep a copy or a photo of it.', comTitle: 'What others reported', comNone: 'No month is shown yet. A month appears here only when 5 or more different signed-in people have saved a check for it, and no single bill is ever shown.', comRow: (m, r, n, o, p) => `${m}: ${r} people saved ${n} checks, ${o} of them over the tariff` + (p ? ` (pooled ${p}% over)` : ''), comNote: 'Counts come from checks typed by signed-in users on months read from a ministry page. They are not verified.',
     nbTitle: 'Your notebook', nbIntro: 'Keep each month check, private to you. Saved in the Amplify database; row-level security means no one else can read your rows.', email: 'Email', password: 'Password (8+ characters)', signIn: 'Sign in', signUp: 'Create account', signOut: 'Sign out', signedAs: (e) => `Signed in as ${e}`, saveCheck: 'Save this check', saved: 'Saved to your notebook.', nbEmpty: 'Nothing saved yet. Run a check and press Save this check.', del: 'Delete', authErr: 'Could not sign in: ', nbOver: 'over', nbUnder: 'under', nbOk: 'matches', nbAsked: 'asked',
     feedLive: (n) => `Prices read live from the Amplify database (${n} rows, public read-only).`, feedOff: (n) => `Prices from the copy bundled with this page (${n} rows); the live database was not reachable.`, foot: 'Prices come from the Lebanese Energy and Water Ministry monthly notices. Your numbers stay in your browser unless you sign in and press Save this check. This page is not legal advice; it shows the arithmetic and where each number came from.',
+    o_btn: 'For generator owners', o_btnBack: 'Back to the bill check',
+    o_title: 'Owner mode: bills for your subscribers',
+    o_intro: 'Paste one subscriber per line: name or flat label, amps, previous reading, current reading (kWh). Each bill is the fixed charge by amps plus the kWh used times the ministry price. It is all worked out in this browser: nothing you paste is sent, stored or counted anywhere.',
+    o_disc: 'This is a calculator, not legal advice. Check the result against the ministry notice for your month and area before you hand out bills.',
+    o_demo: 'Try with demo data', o_demoNote: 'Demo data: invented subscribers, not real people.',
+    o_month: 'Month of the bills', o_monthHint: '* = unconfirmed press copy. No bills are calculated for these months unless you type the price printed on your ministry notice.',
+    o_zone: 'Area of your generator', o_po: 'Price per kWh on your ministry notice (LL). Only needed for a month marked *',
+    o_text: 'Subscribers, one per line: name, amps, previous kWh, current kWh',
+    o_hint: 'Example: Flat 3,10,1200,1340. A name with a comma goes in quotes. Whole numbers only; the current reading cannot be lower than the previous one. A first line of headings is skipped.',
+    o_go: 'Calculate bills',
+    o_th: ['Subscriber', 'A', 'kWh', 'Bill (LL)'], o_total: (n) => 'Total, ' + n + ' subscribers', o_used: (p, c) => p + ' to ' + c + ' kWh',
+    o_priceOfficial: (p) => 'Price used: ' + p + ' LL per kWh, set by the ministry (official).', o_priceNotice: (p) => 'Price used: ' + p + ' LL per kWh, typed by you from the ministry notice you hold. Kahraba has not checked that notice; keep a copy.',
+    o_src: 'Source: ', o_csv: 'Download CSV', o_print: 'Print the wall notice', o_printOff: 'The wall notice needs a confirmed price for this month.',
+    o_fix: (n) => n + ' line(s) need fixing. No bills and no total are shown until every line is correct.', o_line: (n) => 'Line ' + n + ': ',
+    o_f: { amps: 'amps', previous: 'previous reading', current: 'current reading' },
+    o_e: { fields: (e) => 'needs 4 values (name, amps, previous, current) but has ' + e.count + '.', name: () => 'the name or flat label is empty.', whole: (e) => t().o_f[e.field] + ' must be a whole number with digits only, but it says "' + e.value + '".', negative: (e) => 'the current reading (' + e.curr + ') is lower than the previous reading (' + e.prev + '). Check both numbers.', amps: () => 'amps must be 5, 10, 15 and so on (a multiple of 5).', quote: () => 'a quote mark is opened and never closed.', empty: () => 'nothing to calculate yet. Paste at least one line.', too_many: () => 'too many lines (the limit is 2000).' },
+    o_r: { unconfirmed: (m) => m + ' is an unconfirmed press copy, so Kahraba will not calculate bills from it. Type the price per kWh printed on your ministry notice in the box above, then calculate again.', noprice: (m) => 'There is no published price for ' + m + ' in this ledger, so nothing is calculated.', override: () => 'The price on your notice must be a whole number of LL, above 0.' },
+    n_title: 'Generator electricity tariff', n_month: 'Month', n_area: 'Area', n_city: 'City', n_village: 'Village or scattered area', n_price: 'Price per kWh', n_ll: 'LL', n_fixed: 'Fixed charge by amps (LL per month)', n_amps: 'Amps', n_formula: 'Bill = fixed charge + kWh on the meter x price per kWh.', n_src: 'Source', n_law: 'Prices set by the Ministry of Energy and Water', n_noticeSrc: 'Price taken from the ministry notice held by the owner',
+    n_off: 'The wall notice appears here once the month has a confirmed price.',
     sheet: (r) => `To: Consumer Protection, Ministry of Economy and Trade\nSubject: Private generator bill above the Energy Ministry tariff\n\nMonth ${r.month}, ${r.zone}, capacity ${r.amps} A, meter ${r.kwh} kWh.\nTariff: ${r.pricePerKwh.toLocaleString('en')} LL per kWh plus fixed ${r.fixed.toLocaleString('en')} LL.\nBill at tariff: ${r.lawful.toLocaleString('en')} LL\nAmount requested: ${r.charged.toLocaleString('en')} LL\nDifference: ${r.difference.toLocaleString('en')} LL\nSource of the tariff: ${r.source}\n\nPlease verify this charge with the operator.\nName / address / phone:`
   },
   ar: {
@@ -217,6 +286,26 @@ Check yours: https://kahraba.amplify.app`, waAsk: (r) => `Hello, can you show me
 افحص فاتورتك: https://kahraba.amplify.app`, waAsk: (r) => `مرحبا، ممكن تريني بيان وزارة الطاقة لتسعيرة المولدات لشهر ${r.monthLabel}؟ شو السعر المكتوب عليه للكيلوواط ساعة؟ شكرا.`, sampleBtn: 'جرّب فاتورة نموذجية (بيانات تجريبية)', sampleLink: 'شوفها', usdNote: (u, f) => `بالدولار وفق سعر الوزارة نفسها (${f(u.rate)} ل.ل. للدولار): الفاتورة وفق التسعيرة حوالي $${u.lawful.toFixed(2)}` + (u.charged !== undefined ? `، المطلوب حوالي $${u.charged.toFixed(2)}، الفرق حوالي ${u.difference > 0 ? '+' : u.difference < 0 ? '-' : ''}$${Math.abs(u.difference).toFixed(2)}.` : '.'), noticePrice: 'اختياري: سعر الكيلوواط ساعة المكتوب على بيان الوزارة الذي بحوزتك (ل.ل.)', noteNotice: 'السعر مأخوذ من بيان الوزارة الذي بحوزتك كما كتبته. لم نتحقق من البيان؛ احتفظ بنسخة أو صورة عنه.', comTitle: 'شو بلّغ الآخرون', comNone: 'ما في شهر معروض بعد. بيظهر الشهر هون فقط لما 5 أشخاص مختلفين أو أكثر يكونوا حفظوا فحصاً عنه، وما بتنعرض أي فاتورة لوحدها.', comRow: (m, r, n, o, p) => `${m}: ${r} أشخاص حفظوا ${n} فحوصات، منها ${o} فوق التسعيرة` + (p ? ` (المجموع ${p}% زيادة)` : ''), comNote: 'الأرقام من فحوصات كتبها مستخدمون مسجّلون على أشهر مقروءة من صفحة الوزارة. لم يتم التحقق منها.',
     nbTitle: 'دفترك', nbIntro: 'احفظ فحص كل شهر، خاص فيك. محفوظ في قاعدة بيانات Amplify؛ وبفضل أمان الصفوف ما حدا غيرك بيقدر يقرأ صفوفك.', email: 'البريد الإلكتروني', password: 'كلمة السر (8 أحرف على الأقل)', signIn: 'تسجيل الدخول', signUp: 'إنشاء حساب', signOut: 'تسجيل الخروج', signedAs: (e) => `مسجّل باسم ${e}`, saveCheck: 'احفظ هالفحص', saved: 'انحفظ بدفترك.', nbEmpty: 'ما في شي محفوظ. اعمل فحص واضغط احفظ هالفحص.', del: 'احذف', authErr: 'تعذر الدخول: ', nbOver: 'زيادة', nbUnder: 'أقل', nbOk: 'مطابقة', nbAsked: 'المطلوب',
     feedLive: (n) => `الأسعار مقروءة مباشرة من قاعدة بيانات Amplify (${n} صفاً، قراءة فقط للعموم).`, feedOff: (n) => `الأسعار من النسخة المرفقة بالصفحة (${n} صفاً)؛ تعذر الوصول إلى قاعدة البيانات.`, foot: 'الأسعار من بيانات وزارة الطاقة والمياه الشهرية. أرقامك بتبقى بمتصفحك إلا إذا سجّلت الدخول وضغطت احفظ هالفحص. هذه الصفحة ليست استشارة قانونية؛ بتعرض الحساب ومصدر كل رقم.',
+    o_btn: 'لأصحاب المولّدات', o_btnBack: 'العودة إلى فحص الفاتورة',
+    o_title: 'وضع صاحب المولّد: فواتير المشتركين',
+    o_intro: 'الصق مشتركاً في كل سطر: الاسم أو رقم الشقة، الأمبيرات، القراءة السابقة، القراءة الحالية (ك.و.س). فاتورة كل مشترك = الشطر الثابت حسب الأمبيرات + الكيلوواط ساعة المستهلكة × سعر الوزارة. كل الحساب يتم في هذا المتصفح: لا شيء مما تلصقه يُرسل أو يُحفظ أو يُحصى في أي مكان.',
+    o_disc: 'هذه حاسبة وليست استشارة قانونية. دقّق النتيجة مع بيان الوزارة لشهرك ومنطقتك قبل توزيع الفواتير.',
+    o_demo: 'جرّب ببيانات تجريبية', o_demoNote: 'بيانات تجريبية: مشتركون مخترعون وليسوا أشخاصاً حقيقيين.',
+    o_month: 'شهر الفواتير', o_monthHint: '* = نسخة صحفية غير مؤكدة. لا تُحسب فواتير هذه الأشهر إلا إذا كتبت السعر المطبوع على بيان الوزارة الذي بحوزتك.',
+    o_zone: 'منطقة المولّد', o_po: 'سعر الكيلوواط ساعة على بيان الوزارة (ل.ل.). مطلوب فقط للشهر المعلَّم بـ *',
+    o_text: 'المشتركون، واحد في كل سطر: الاسم، الأمبيرات، القراءة السابقة، القراءة الحالية',
+    o_hint: 'مثال: شقة 3,10,1200,1340. الاسم الذي فيه فاصلة يوضع بين علامتَي اقتباس. أرقام صحيحة فقط، والقراءة الحالية لا تقل عن السابقة. يُتجاهل السطر الأول إذا كان عناوين.',
+    o_go: 'احسب الفواتير',
+    o_th: ['المشترك', 'أمبير', 'ك.و.س', 'الفاتورة (ل.ل.)'], o_total: (n) => 'المجموع، ' + n + ' مشتركين', o_used: (p, c) => 'من ' + p + ' إلى ' + c + ' ك.و.س',
+    o_priceOfficial: (p) => 'السعر المستعمل: ' + p + ' ل.ل. للكيلوواط ساعة، حددته الوزارة (رسمي).', o_priceNotice: (p) => 'السعر المستعمل: ' + p + ' ل.ل. للكيلوواط ساعة، كتبته أنت من بيان الوزارة الذي بحوزتك. لم تتحقق كهرباء من هذا البيان؛ احتفظ بنسخة عنه.',
+    o_src: 'المصدر: ', o_csv: 'نزّل ملف CSV', o_print: 'اطبع اللوحة للحائط', o_printOff: 'لوحة الحائط تحتاج سعراً مؤكداً لهذا الشهر.',
+    o_fix: (n) => 'يجب تصحيح ' + n + ' سطر. لا تظهر فواتير ولا مجموع قبل أن تصبح كل الأسطر صحيحة.', o_line: (n) => 'السطر ' + n + ': ',
+    o_f: { amps: 'الأمبيرات', previous: 'القراءة السابقة', current: 'القراءة الحالية' },
+    o_e: { fields: (e) => 'يلزمه 4 قيم (الاسم، الأمبيرات، السابقة، الحالية) لكن فيه ' + e.count + '.', name: () => 'الاسم أو رقم الشقة فارغ.', whole: (e) => 'القيمة (' + t().o_f[e.field] + ') يجب أن تكون رقماً صحيحاً بالأرقام فقط، لكنها "' + e.value + '".', negative: (e) => 'القراءة الحالية (' + e.curr + ') أقل من السابقة (' + e.prev + '). راجع الرقمين.', amps: () => 'الأمبيرات يجب أن تكون 5 أو 10 أو 15 وهكذا (من مضاعفات 5).', quote: () => 'علامة اقتباس مفتوحة ولم تُغلق.', empty: () => 'لا شيء للحساب بعد. الصق سطراً واحداً على الأقل.', too_many: () => 'عدد الأسطر كبير (الحد 2000).' },
+    o_r: { unconfirmed: (m) => m + ' نسخة صحفية غير مؤكدة، لذلك لن تحسب كهرباء فواتير منه. اكتب سعر الكيلوواط ساعة المطبوع على بيان الوزارة في الخانة أعلاه ثم احسب من جديد.', noprice: (m) => 'لا يوجد سعر منشور لشهر ' + m + ' في هذا الجدول، فلا يُحسب شيء.', override: () => 'السعر على بيانك يجب أن يكون عدداً صحيحاً من الليرات، أكبر من 0.' },
+
+    n_title: 'تسعيرة اشتراك المولّد الكهربائي', n_month: 'الشهر', n_area: 'المنطقة', n_city: 'مدينة', n_village: 'قرية أو منطقة متباعدة', n_price: 'سعر الكيلوواط ساعة', n_ll: 'ل.ل.', n_fixed: 'الشطر الثابت حسب الأمبيرات (ل.ل. في الشهر)', n_amps: 'الأمبيرات', n_formula: 'الفاتورة = الشطر الثابت + الكيلوواط ساعة على العداد × سعر الكيلوواط ساعة.', n_src: 'المصدر', n_law: 'الأسعار محددة من وزارة الطاقة والمياه', n_noticeSrc: 'السعر مأخوذ من بيان الوزارة الذي بحوزة صاحب المولّد',
+    n_off: 'تظهر لوحة الحائط هنا عندما يصبح للشهر سعر مؤكد.',
     sheet: (r) => `إلى: مديرية حماية المستهلك، وزارة الاقتصاد والتجارة\nالموضوع: فاتورة مولّد خاص تتجاوز تسعيرة وزارة الطاقة\n\nالشهر ${r.month}، المنطقة ${r.zone === 'city' ? 'مدينة' : 'قرية'}، القدرة ${r.amps} أمبير، العداد ${r.kwh} ك.و.س.\nالتسعيرة: ${r.pricePerKwh.toLocaleString('ar-LB-u-nu-latn')} ل.ل. للكيلوواط ساعة + شطر ثابت ${r.fixed.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nالفاتورة وفق التسعيرة: ${r.lawful.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nالمبلغ المطلوب: ${r.charged.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nالفرق: ${r.difference.toLocaleString('ar-LB-u-nu-latn')} ل.ل.\nمصدر التسعيرة: ${r.source}\n\nيرجى التحقق من هذا المبلغ مع صاحب المولّد.\nالاسم / العنوان / الهاتف:`
   }
 };
@@ -276,7 +365,7 @@ function labels() {
     const src = m.source.startsWith('http') ? `<a href="${esc(m.source)}" rel="noopener"${m.sourceNote ? ` title="${esc(m.sourceNote)}"` : ''}>${m.status === 'official' ? (m.source.includes('/ar/prices') ? x.officialTable : m.source.includes('/ar/details/') ? x.officialPage : x.official) : x.press}</a>${m.villageStatus === 'press' ? ` <small>(${x.villagePress})</small>` : ''}` : esc(m.source);
     return `<tr><td>${esc(monthName(m.month))}</td><td class="num">${Number.isInteger(m.city) ? fmt(m.city) : x.pending}</td><td class="num">${Number.isInteger(m.village) ? fmt(m.village) : x.pending}</td><td>${src}</td></tr>`;
   }).join('');
-  chartAndFact();
+  chartAndFact(); ownerLabels();
 }
 
 function line(label, value, cls = '', extra = '') { return { html: `<div class="rl ${cls}"><span>${label}</span><i></i><span class="${extra}">${value}</span></div>` }; }
@@ -433,6 +522,73 @@ async function auth(kind) {
   await refreshSession(); await loadNotebook(); if (last) render();
 }
 
+
+// ---- Owner mode: bills for a generator owner's subscribers. Pure logic is in owner.mjs; numbers never leave this page. ----
+let ownerRes = null;
+const ownerInput = () => { const po = $('opo').value.trim(); return { month: $('omonth').value, zone: $('ozone').value, text: $('otext').value, priceOverride: po === '' ? undefined : Number(po) }; };
+const monthIn = (tag, m) => new Intl.DateTimeFormat(tag + '-u-nu-latn', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(m + '-01T00:00:00Z'));
+function ownerLabels() {
+  const x = t(); const open = document.body.classList.contains('om');
+  $('ownerBtn').textContent = open ? x.o_btnBack : x.o_btn; $('ownerBtn').setAttribute('aria-pressed', String(open));
+  $('oTitle').textContent = x.o_title; $('oIntro').textContent = x.o_intro; $('oDisc').textContent = x.o_disc;
+  $('oDemo').textContent = x.o_demo; $('oDemoNote').textContent = x.o_demoNote; $('lOMonth').textContent = x.o_month; $('oMonthHint').textContent = x.o_monthHint;
+  $('lOZone').textContent = x.o_zone; $('lOPo').textContent = x.o_po; $('lOText').textContent = x.o_text; $('oHint').textContent = x.o_hint; $('oGo').textContent = x.o_go;
+  const zv = $('ozone').value || 'city'; $('ozone').innerHTML = '<option value="city">' + esc(x.city) + '</option><option value="village">' + esc(x.village) + '</option>'; $('ozone').value = zv;
+  const mv = $('omonth').value || (pack.months.filter((m) => m.status === 'official').slice(-1)[0] || pack.months[0]).month;
+  $('omonth').innerHTML = pack.months.map((m) => '<option value="' + m.month + '">' + esc(monthName(m.month)) + (m.status === 'official' ? '' : ' *') + '</option>').join(''); $('omonth').value = mv;
+  renderNotice(); if (ownerRes) renderOwner();
+}
+function ownerErr(e) { const x = t(); const f = x.o_e[e.code]; return (e.line ? x.o_line(e.line) : '') + (f ? f(e) : e.message); }
+function renderOwner(ev) {
+  if (ev) ev.preventDefault();
+  const x = t(); const inp = ownerInput(); const out = $('oout');
+  const res = computeBills(pack, inp); ownerRes = res;
+  renderNotice();
+  if (!res.ok && res.refused !== 'lines') {
+    const f = x.o_r[res.refused]; out.innerHTML = '<div class="err" role="alert">' + esc(f ? f(monthName(inp.month)) : res.error) + '</div>'; return;
+  }
+  if (!res.ok) {
+    out.innerHTML = '<div class="err" role="alert"><b>' + esc(x.o_fix(res.errors.length)) + '</b><ul class="oerr">' + res.errors.map((e) => '<li>' + esc(ownerErr(e)) + '</li>').join('') + '</ul></div>'; return;
+  }
+  const th = x.o_th; const src = res.source.startsWith('http') ? '<a href="' + esc(res.source) + '" rel="noopener">' + esc(res.source.replace(/^https?:\/\//, '')) + '</a>' : esc(res.source);
+  const rows = res.bills.map((b) => '<tr><td>' + esc(b.name) + '<small>' + esc(x.o_used(fmt(b.prev), fmt(b.curr))) + '; ' + fmt(b.fixed) + ' + ' + fmt(b.kwh) + ' x ' + fmt(b.pricePerKwh) + '</small></td><td class="num">' + b.amps + '</td><td class="num">' + fmt(b.kwh) + '</td><td class="num">' + fmt(b.total) + '</td></tr>').join('');
+  out.innerHTML = '<p>' + esc((res.priceStatus === 'notice' ? x.o_priceNotice : x.o_priceOfficial)(fmt(res.pricePerKwh))) + '</p>'
+    + '<table class="otab"><thead><tr><th>' + th[0] + '</th><th class="num">' + th[1] + '</th><th class="num">' + th[2] + '</th><th class="num">' + th[3] + '</th></tr></thead><tbody>' + rows + '</tbody>'
+    + '<tfoot><tr><td colspan="2">' + esc(x.o_total(fmt(res.totals.subscribers))) + '</td><td class="num">' + fmt(res.totals.kwh) + '</td><td class="num">' + fmt(res.totals.total) + '</td></tr></tfoot></table>'
+    + '<p class="cap">' + x.o_src + src + '</p><div class="row"><button class="chip" id="oCsv" type="button">' + x.o_csv + '</button></div>';
+  $('oCsv').onclick = () => {
+    const blob = new Blob(['﻿' + billsToCsv(res)], { type: 'text/csv;charset=utf-8' });
+    const u = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = u; a.download = 'kahraba-owner-' + res.month + '-' + res.zone + '.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000);
+  };
+}
+// Bilingual wall notice: the same sheet in English and Arabic, whatever language the page is in.
+function renderNotice() {
+  const el = $('onotice'); const inp = ownerInput(); const n = noticeData(pack, inp.month, inp.zone, inp.priceOverride);
+  const col = (k) => {
+    const s = T[k]; const f = (v) => new Intl.NumberFormat(s.tag + '-u-nu-latn').format(v);
+    const srcTxt = n.priceStatus === 'notice' ? s.n_noticeSrc : (n.source.startsWith('http') ? '<a href="' + esc(n.source) + '" rel="noopener">' + esc(n.source.replace(/^https?:\/\//, '')) + '</a>' : esc(n.source));
+    return '<div class="col" lang="' + s.tag.split('-')[0] + '" dir="' + s.dir + '"><h3' + (k === 'en' ? ' id="nTitleEn"' : '') + '>' + esc(s.n_title) + '</h3>'
+      + '<div>' + s.n_month + ': <b>' + esc(monthIn(s.tag, n.month)) + '</b></div><div>' + s.n_area + ': <b>' + (n.zone === 'city' ? s.n_city : s.n_village) + '</b></div>'
+      + '<div class="big">' + f(n.pricePerKwh) + ' <span style="font-size:1rem">' + s.n_ll + ' / ' + (k === 'en' ? 'kWh' : 'ك.و.س') + '</span></div><div>' + s.n_price + '</div>'
+      + '<table><caption style="text-align:start;font-weight:700">' + s.n_fixed + '</caption><thead><tr><th>' + s.n_amps + '</th><th class="num">' + s.n_ll + '</th></tr></thead><tbody>' + n.fixed.map((r) => '<tr><td>' + r.amps + (k === 'en' ? ' A' : '') + '</td><td class="num">' + f(r.fixed) + '</td></tr>').join('') + '</tbody></table>'
+      + '<div>' + s.n_formula + '</div><div class="src">' + s.n_src + ': ' + srcTxt + '</div></div>';
+  };
+  el.hidden = false;
+  el.innerHTML = n.ok
+    ? '<div class="cols">' + col('en') + col('ar') + '</div><p class="law"><span lang="en" dir="ltr">' + T.en.n_law + '</span><br><span lang="ar" dir="rtl">' + T.ar.n_law + '</span></p><p class="noprint" style="margin:12px 0 0"><button class="chip" id="oPrint" type="button" style="color:#000;border-color:#000">' + esc(t().o_print) + '</button></p>'
+    : '<p class="noprint">' + esc(t().n_off) + '</p>';
+  const p = $('oPrint'); if (p) p.onclick = () => window.print();
+}
+function setOwner(on) {
+  document.body.classList.toggle('om', on); $('owner').hidden = !on; ownerLabels();
+  try { history.replaceState(null, '', on ? '#owner' : location.pathname + location.search); } catch { /* sandboxed */ }
+  if (on) $('oTitle').focus(); else $('ownerBtn').focus();
+}
+$('ownerBtn').onclick = () => setOwner(!document.body.classList.contains('om'));
+$('of').addEventListener('submit', renderOwner);
+['omonth', 'ozone', 'opo'].forEach((id) => $(id).addEventListener('input', () => { renderNotice(); if (ownerRes) renderOwner(); }));
+$('oDemo').onclick = () => { $('omonth').value = '2026-01'; $('ozone').value = 'city'; $('opo').value = ''; $('otext').value = DEMO_TEXT; renderOwner(); };
+
 $('lang').onclick = () => { L = L === 'en' ? 'ar' : 'en'; labels(); renderNotebook(); renderCommunity(); if (last) render(); };
 $('night').onclick = () => {
   const on = document.documentElement.dataset.night !== '1';
@@ -445,6 +601,7 @@ $('f').addEventListener('submit', render);
 // the sample bill is invented demo data (see /sample-bill.png): January 2026, 10 A, 100 kWh, asked 4,000,000
 $('sampleBtn').onclick = () => { $('month').value = '2026-01'; $('zone').value = 'city'; $('amps').value = '10'; $('kwh').value = '100'; $('charged').value = '4000000'; $('po').value = ''; render(); };
 labels();
+if (hashParams.has('owner')) setOwner(true);
 $('go').disabled = false;
 // WebMCP (Chrome's agent API): lets a browser AI agent call the same checker. It runs here in the page; nothing is sent anywhere.
 try {

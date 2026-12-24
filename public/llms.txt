@@ -22,4 +22,5 @@ Worked example: January 2026, 10 A, city, 100 kWh: 685,000 + 100 x 28,355 = 3,52
 - Price table as data: https://kahraba.amplify.app/tariffs.json (each row has status and source)
 - Code and proof (tests, deploy logs, privacy check, accessibility, Lighthouse): https://github.com/eliosaliba166-bit/kahraba
 - Public read-only Data API (Amplify Gen 3 backend): the base URL and publishable key are in https://kahraba.amplify.app/backend.json ; table tariff_months is readable by anyone, saved_checks is private (row-level security), function community_counts returns anonymous counts only for months with 5 or more different reporters.
+- Owner mode for generator owners (https://kahraba.amplify.app/#owner): paste subscribers (name, amps, previous and current kWh), get each bill, a total, a CSV and a printable bilingual wall notice with the ministry price; runs in the browser, unconfirmed press months are refused unless you type the price from your ministry notice; a calculator, not legal advice.
 - Sample bill (invented, stamped SAMPLE, not a real customer): https://kahraba.amplify.app/sample-bill.png ; the Try the sample bill button uses it.
